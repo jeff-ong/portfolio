@@ -11,7 +11,7 @@
   <link rel="canonical" href="https://jeff-ong.com/articles/the-experience-engineer/">
   <meta property="og:title" content="The Experience Engineer">
   <meta property="og:description"
-    content="Nothing is forever. We have to acknowledge that AI has brought some irreversible changes to the world, good and bad ones. Our title as a software engineer has to change, because our job has changed.">
+    content="AI made the screen cheap to build. The role that matters now sits with the client, understands the real problem, and engineers an experience people can trust. That is the Experience Engineer.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://jeff-ong.com/articles/the-experience-engineer/">
   <meta property="article:published_time" content="2026-10-30">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="The Experience Engineer">
   <meta name="twitter:description"
-    content="Nothing is forever. We have to acknowledge that AI has brought some irreversible changes to the world, good and bad ones. Our title as a software engineer has to change, because our job has changed.">
+    content="AI made the screen cheap to build. The role that matters now sits with the client, understands the real problem, and engineers an experience people can trust. That is the Experience Engineer.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,8 +33,8 @@
       "@type": "Article",
       "headline": "The Experience Engineer",
       "description": "An Experience Engineer is 80% engineering and 20% UX: a software engineer who builds with an AI assistant and keeps the experience trustworthy.",
-      "datePublished": "2026-10-30",
-      "dateModified": "2026-10-30",
+      "datePublished": "2026-12-2",
+      "dateModified": "2026-12-2",
       "author": {
         "@type": "Person",
         "name": "Jeff Ong",
@@ -76,10 +76,22 @@
     <article>
       <a class="article-back" href="/#writing"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Articles</a>
       <h1 class="article-title">The Experience Engineer</h1>
-      <time class="project-date" datetime="2026-10-30">October 30, 2026</time>
-      <p class="article-dek">Nothing is forever. We have to acknowledge that AI has brought some irreversible changes to the world, good and bad ones. Our title as a software engineer has to change, because our job has changed.</p>
+      <time class="project-date" datetime="2026-12-2">December 2, 2026</time>
+      <p class="article-dek">AI made the screen cheap to build. The role that matters now sits with the client, understands the real problem, and engineers an experience people can trust. That is the Experience Engineer.</p>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>The assistant writes the first draft while the product is built. The engineer owns what it promises, how it keeps that promise, and what the user actually experiences.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-flow">
+              <div class="ref-node"><b>Intent</b><span>what was promised</span></div>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Assistant</b><span>build time</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>Engineer</b><span>governance, infrastructure, experience</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Runtime</b><span>trustworthy for someone new</span></div></span>
+            </div>
+          </div>
+        </figure>
+
         <section class="tldr" aria-labelledby="tldr-heading">
           <h2 id="tldr-heading">TLDR</h2>
           <ul>
@@ -88,6 +100,7 @@
             <li>The assistant works at build time and drafts the surface.</li>
             <li>The engineer keeps what cannot be vibecoded: governance, infrastructure, and experience.</li>
             <li>Intent architecture settles what the product promised, so the assistant and the runtime do not renegotiate it.</li>
+            <li>The engineer embeds with the client: finds the real problem, architects a practical answer, and lands it in tooling people already know.</li>
             <li>Trust cannot be copied off a public product, and it does not travel with a personal agent.</li>
             <li>A superplatform may rent that machinery. The experience still has to tell the truth for someone who was not in the room.</li>
           </ul>
@@ -169,6 +182,15 @@
           <p>Governance, infrastructure, and the experience are where the intent has to hold. Governance is the promise, written so it can be checked. Infrastructure is the path that keeps it when the click happens again. The experience is what a person can tell from the outside. If one drifts, the other two describe a product you do not have.</p>
         </section>
 
+        <section aria-labelledby="embedded">
+          <h2 id="embedded">Embedded with the client</h2>
+          <p>Intent is rarely written down where the work starts. It lives with the people who have the problem.</p>
+          <p>So the Experience Engineer goes there. They embed directly with the client: sit in the meetings, watch the work being done, and consult before anything is built. The job is to find the actual problem, which is often not the one in the brief, and then architect the solution around it.</p>
+          <p>The understanding has to be thorough. Which step fails, for whom, how often, and what it costs when it does. A problem understood that well usually has a smaller answer than the one first requested. The assistant makes the large answer cheap to build. Practical means choosing the smallest solution that keeps the promise, and shipping it without ceremony.</p>
+          <p>The solution also has to land with the people who will use it, so the work stays close to them. Where a team already lives in a spreadsheet, a chat tool, or an existing system, build into the tooling they know instead of asking them to adopt another one. Where something new is the right answer, smooth the learning curve: sensible defaults, their own words on the screen, one new idea at a time, and someone nearby while they learn it. A correct system nobody adopts did not solve the problem.</p>
+          <p>This is the UX fifth of the role at its most direct. Knowing when the experience is wrong is easier when you are standing next to the person it is wrong for.</p>
+        </section>
+
         <section aria-labelledby="no-vibecode">
           <h2 id="no-vibecode">The work that cannot be vibecoded</h2>
           <p>An assistant can draft the screen for each of these in an afternoon. It cannot be accountable once someone depends on it.</p>
@@ -233,9 +255,11 @@
           <h2 id="the-test">The test</h2>
           <p>Marketing shows the new responsibility with no standard of accuracy. A public clone shows a standard made of whatever could be seen from outside. A personal agent shows one person’s tolerance and an open token bill. A superplatform shows the hard parts for rent, and a logo standing in for the trust.</p>
           <p>The Experience Engineer keeps a harder standard. The assistant works at build time. The platform can carry the payment, the session, the account, and the stream. The engineer keeps the experience those pieces make.</p>
-          <p>Take the assistant away: can this person still engineer the product? Take the platform away: do they still know which promises were theirs? Hand it to someone who did not build it: can that person pay once, sign in as themselves, keep the account, and trust it while others do the same? The Experience Engineer is the person who has to answer yes.</p>
+          <p>Take the assistant away: can this person still engineer the product? Take the platform away: do they still know which promises were theirs? Put them in the client’s room: can they find the real problem and leave behind something people actually use? Hand it to someone who did not build it: can that person pay once, sign in as themselves, keep the account, and trust it while others do the same? The Experience Engineer is the person who has to answer yes.</p>
         </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
     </article>
   </main>
 
@@ -255,6 +279,8 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 

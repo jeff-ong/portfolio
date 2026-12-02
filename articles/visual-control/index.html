@@ -5,21 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inside the Model: Visual Control | Jeff Ong</title>
-  <meta name="description"
-    content="How Stable Diffusion, SAM, inpainting, and latent blending change a scene while a chosen object stays in place.">
+  <meta name="description" content="Nine answers for visual models, from backpropagation and convolution to diffusion, video, and a system you can run.">
   <meta name="author" content="Jeff Ong">
   <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/">
   <meta property="og:title" content="Inside the Model: Visual Control">
-  <meta property="og:description"
-    content="How Stable Diffusion, SAM, inpainting, and latent blending change a scene while a chosen object stays in place.">
+  <meta property="og:description" content="Nine answers for visual models, from backpropagation and convolution to diffusion, video, and a system you can run.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/">
   <meta property="article:published_time" content="2026-11-07">
   <meta property="article:author" content="Jeff Ong">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Inside the Model: Visual Control">
-  <meta name="twitter:description"
-    content="How Stable Diffusion, SAM, inpainting, and latent blending change a scene while a chosen object stays in place.">
+  <meta name="twitter:description" content="Nine answers for visual models, from backpropagation and convolution to diffusion, video, and a system you can run.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,9 +29,9 @@
       "@context": "https://schema.org",
       "@type": "Article",
       "headline": "Inside the Model: Visual Control",
-      "description": "How Stable Diffusion, SAM, inpainting, and latent blending change a scene while a chosen object stays in place.",
+      "description": "Nine answers for visual models, from backpropagation and convolution to diffusion, video, and a system you can run.",
       "datePublished": "2026-11-07",
-      "dateModified": "2026-11-07",
+      "dateModified": "2026-11-14",
       "author": {
         "@type": "Person",
         "name": "Jeff Ong",
@@ -48,9 +45,8 @@
       "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/",
       "isPartOf": {
         "@type": "CreativeWorkSeries",
-        "name": "Inside the Model"
+        "name": "Visual Control"
       },
-      "position": 2,
       "inLanguage": "en"
     }
   </script>
@@ -82,137 +78,119 @@
       <a class="article-back" href="/#writing"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Articles</a>
       <h1 class="article-title">Inside the Model: Visual Control</h1>
       <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-      <p class="article-dek">Stable Diffusion redraws a scene from noise. SAM, inpainting, and latent blending are how you decide which object is allowed to move.</p>
+      <p class="article-dek">Nine questions, in the order a later one uses an earlier one. The worked edit at the end keeps a chosen object still.</p>
       <nav class="series-links" aria-label="Series">Part 2 of 5. <a href="/articles/inside-the-model/">Introduction</a> · <a href="/articles/the-core-engine/">Previous: The Core Engine</a> · <a href="/articles/how-models-learn/">Next: How Models Learn</a></nav>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>Four moves, in the order a later page uses an earlier one. The worked edit spends the mask and the sampler.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-flow">
+              <div class="ref-node"><b>Write</b><span>backprop, IoU, conv</span></div>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>See</b><span>ViT, CLIP, SAM, flow</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Sample</b><span>diffusion, video, codes</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>Run</b><span>fit it, then serve it</span></div></span>
+            </div>
+          </div>
+        </figure>
+
+
         <aside class="tldr" aria-label="TLDR">
           <h2>TLDR</h2>
           <ul>
-            <li>Stable Diffusion edits a compressed latent. A decoder paints the pixels afterward.</li>
-            <li>A text prompt steers the whole latent. A mask is what makes the edit local.</li>
-            <li>SAM turns a click, a box, or a rough stroke into an object mask.</li>
-            <li>Inpainting repaints under the mask and is trained to agree with the pixels around the hole.</li>
-            <li>Latent blending pastes the original latent back into the protected region at every step. Early steps hold layout. Later steps hold texture.</li>
-            <li>An object stays still when it keeps the same mask, the same source latent, and a small noise budget, including across frames.</li>
+            <li>Nine pages answer nine questions, in the order the later ones use the earlier ones.</li>
+            <li>The first two are a network and three vision routines, written out so the slopes and the pixels are visible.</li>
+            <li>ViT, CLIP, SAM, flow, and a tracker turn a picture or a clip into a value with a type.</li>
+            <li>Diffusion, a text-to-video stack, and a tokenizer are how those values become frames that agree with each other.</li>
+            <li>FSDP and FlashAttention are how the training step fits. The last page is the contract between the models.</li>
+            <li><a href="/articles/visual-control/holding-still/">Holding an object still</a> is the worked edit. It spends the mask, the sampler, and the noise budget these pages define.</li>
           </ul>
         </aside>
 
-        <section aria-labelledby="latent">
-          <h2 id="latent">A scene is a latent</h2>
-          <p><a href="https://arxiv.org/abs/2112.10752" target="_blank" rel="noopener noreferrer">Rombach, Blattmann, Lorenz, Esser, and Ommer (2022)</a> train Stable Diffusion as a latent diffusion model. A variational autoencoder compresses the image before any denoising happens. The <a href="https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5" target="_blank" rel="noopener noreferrer">Stable Diffusion 1.5 model card</a> states the factor: the autoencoder downsamples by 8 and maps an H × W × 3 image to a latent of shape H/8 × W/8 × 4. A 512 by 512 picture becomes a 64 by 64 grid with 4 channels. A network conditioned on a text embedding learns to remove noise from that grid. A decoder turns the cleaned grid back into pixels.</p>
-          <p>The compression is why generation is affordable, and why control is subtle. The model moves a few thousand latent numbers. The decoder invents the pixels those numbers imply. A face survives only if you protect it in the latent, which is where the edit actually happens.</p>
-          <p>Sampling starts from noise, or from a noised copy of your image, and walks toward a clean latent over a few dozen steps. Early steps commit to layout: where the person stands, where the horizon sits. Later steps commit to texture: grain, type, the edge of a collar. Control is a schedule on top of that walk. The training walk, and why predicting noise teaches a model anything, is <a href="/articles/how-models-learn/">part 3</a>.</p>
+        <section aria-labelledby="order">
+          <h2 id="order">How to read it</h2>
+          <p>Read in order on a first pass. A later page uses a word an earlier page defined. <a href="/articles/the-core-engine/">Part 1</a> is still the vocabulary for attention. <a href="/articles/how-models-learn/">Part 3</a> is still why a repair on damaged data is a training objective. This part is what you build when the data is a picture or a clip.</p>
+          <p>Open the page that matches the work in front of you when you already know the block. A box that should have been suppressed, a mask, a sampler, a training step that does not fit, a video that flickers.</p>
         </section>
 
-        <section aria-labelledby="control-problem">
-          <h2 id="control-problem">The control problem</h2>
-          <p>A prompt is a global condition. "Evening, warm lamps, the same room" still licenses the sampler to redraw the person. Nothing in the text names the pixels that are already finished.</p>
-          <p>Visual control adds a region and a budget. The region is a mask. The budget is how much noise you reintroduce, and how much of the original latent you paste back at each step. A large budget and a large open mask give you a new scene. A small budget, with the mask closed over the person, changes the room and leaves the person in place.</p>
-          <p>SAM names the region. Inpainting and latent blending spend the budget.</p>
-        </section>
-
-        <section aria-labelledby="sam">
-          <h2 id="sam">SAM</h2>
-          <p><a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener noreferrer">Kirillov et al. (2023)</a> train Segment Anything as a promptable segmenter. An image encoder, a vision transformer, reads the picture once. A prompt encoder takes the pointer you give it: a click, a box, or a rough mask. A light decoder returns a segmentation, and further clicks are cheap because the image encoding is reused. A click is ambiguous. The point on a shoulder can mean the person, the shirt, or the arm. The model is built to return three masks for one prompt, each with a predicted score. Keep the mask that matches the object you are holding still, and add a negative click where it leaked onto the couch or a second person.</p>
-          <p><a href="https://arxiv.org/abs/2408.00714" target="_blank" rel="noopener noreferrer">Ravi et al. (2024)</a> extend this to video in SAM 2. A memory follows the object across frames, so one click can track a person through a shot. That memory names the object over time. The diffusion sampler still decides what may change underneath the tracked mask.</p>
-        </section>
-
-        <section aria-labelledby="inpainting">
-          <h2 id="inpainting">Inpainting</h2>
-          <p>Inpainting fills a region and leaves the rest of the picture in place. Latent diffusion keeps that promise in two ways, and you usually want both.</p>
-          <p>The first is conditioning. An inpainting model sees the mask and the known part of the image as extra inputs. The <a href="https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting" target="_blank" rel="noopener noreferrer">Stable Diffusion 1.5 inpainting model card</a> states the shape. The U-Net gains five channels beyond the four noisy latent channels: four for the encoded masked image, and one for the mask. Nine in total. The extra weights start at zero, and the checkpoint is then trained to invent the hole and to continue the surroundings.</p>
-          <p>The second is a composite during sampling. At each step, keep the edited latent where the mask is open. Where the mask is closed, write the source latent noised to that same step.</p>
-          <p class="formula">latent = mask · latent<sub>edit</sub> + (1 − mask) · latent<sub>source</sub></p>
-          <p>Conditioning helps the invention agree with the border of the hole. The paste makes the closed region match the original at that noise level, so the decoder has nothing new to invent there. The source side of the paste has to carry the same amount of noise as the edit. Mixing a clean latent into a half-noised one paints a scar.</p>
-          <p>Which side is open depends on the job. To change the room and keep the person, open the mask on the room and close it on the person. To change the jacket and keep the room, open the mask on the jacket. The closed side is the side whose latent you refuse to replace.</p>
-          <p>How far you noise the source is the budget. <a href="https://arxiv.org/abs/2108.01073" target="_blank" rel="noopener noreferrer">Meng et al. (2021)</a> measure it as t<sub>0</sub> in SDEdit, the noise level where the reverse walk begins. A higher t<sub>0</sub> makes the result more realistic and less faithful to the guide. A walk that starts near the photograph keeps the room. A walk that starts near pure noise is free to move the furniture and the posture.</p>
-        </section>
-
-        <section aria-labelledby="blending">
-          <h2 id="blending">Latent blending</h2>
-          <p><a href="https://arxiv.org/abs/2206.02779" target="_blank" rel="noopener noreferrer">Avrahami, Fried, and Lischinski (2022)</a> make that composite a method, blended latent diffusion. One branch denoises under the text prompt. The other is the original latent, noised to the same step. The mask is downsampled by the autoencoder's factor of 8, and the two latents are blended with it at every step. Where the mask is closed, the source latent is what continues.</p>
-          <p>The same paper treats a mask that becomes too thin after that downsample. The schedule starts dilated, so the edit still lands, and shrinks back to the original boundary as the steps proceed. They also show that the autoencoder's own reconstruction is already lossy, before any diffusion. The encoder and the decoder have to be the pair the checkpoint was trained with.</p>
-          <p><a href="https://arxiv.org/abs/2207.12598" target="_blank" rel="noopener noreferrer">Ho and Salimans (2022)</a> define classifier-free guidance as a scale on the gap between a text-conditioned prediction and an unconditioned one. A larger scale follows the prompt more strongly. The blend, not the guidance weight, is what writes the closed region back.</p>
-          <p>When the closed region is a face or a product and the scene change is large, a reference image can hold identity through what the edge lets in. <a href="https://arxiv.org/abs/2308.06721" target="_blank" rel="noopener noreferrer">Ye et al. (2023)</a> do this with IP-Adapter, a picture fed into the same cross-attention path the text uses. The prompt asks for evening light. The adapter asks for this person. <a href="https://arxiv.org/abs/2208.01626" target="_blank" rel="noopener noreferrer">Hertz et al. (2022)</a> do a related job inside one sampling run. Prompt-to-Prompt reuses the cross-attention maps of a source generation, so layout survives a change of caption. Use attention reuse when you are generating both versions. Use the latent composite when the photograph already exists.</p>
-        </section>
-
-        <section aria-labelledby="working-order">
-          <h2 id="working-order">A working order</h2>
+        <section aria-labelledby="nine">
+          <h2 id="nine">The nine answers</h2>
           <ol class="roadmap">
             <li>
               <span class="roadmap-step">1</span>
               <div>
-                <strong>Encode with the checkpoint's own VAE</strong>
-                <span>Avrahami et al. show the reconstruction is already lossy. The encoder and decoder are the pair that was trained together.</span>
+                <strong><a href="/articles/visual-control/from-scratch/">A network from scratch</a></strong>
+                <span>Derive backpropagation and implement the forward and backward pass of a two-layer network.</span>
               </div>
             </li>
             <li>
               <span class="roadmap-step">2</span>
               <div>
-                <strong>Ask SAM for the object</strong>
-                <span>Kirillov et al. return three masks for one click. Keep the one that matches the object, and add a negative click where it leaked.</span>
+                <strong><a href="/articles/visual-control/boxes-and-convolution/">Boxes, overlap, and convolution</a></strong>
+                <span>Write IoU, greedy NMS, and a 2D convolution in Python.</span>
               </div>
             </li>
             <li>
               <span class="roadmap-step">3</span>
               <div>
-                <strong>Choose the closed side</strong>
-                <span>Close it over the object when the scene is what should change.</span>
+                <strong><a href="/articles/visual-control/vision-language/">ViT, CLIP, SAM, and the language model</a></strong>
+                <span>A picture becomes a sequence. Three models ask that sequence three questions.</span>
               </div>
             </li>
             <li>
               <span class="roadmap-step">4</span>
               <div>
-                <strong>Spend a small noise budget</strong>
-                <span>Start near the photograph when the room should stay recognizable. Meng et al. show that a higher noise level spends faithfulness.</span>
+                <strong><a href="/articles/visual-control/motion/">Flow, video, and a track</a></strong>
+                <span>Optical flow, video transformers, and object tracking answer three different questions about time.</span>
               </div>
             </li>
             <li>
               <span class="roadmap-step">5</span>
               <div>
-                <strong>Composite on every step</strong>
-                <span>Paste the noised source into the closed side. Dilate the open side early. Tighten it late.</span>
+                <strong><a href="/articles/visual-control/diffusion/">Diffusion, DDIM, and flow matching</a></strong>
+                <span>DDPM learns to predict the noise. DDIM and flow matching integrate a path.</span>
               </div>
             </li>
             <li>
               <span class="roadmap-step">6</span>
               <div>
-                <strong>Judge the boundary first</strong>
-                <span>A bad edge is a mask problem. A wrong mood with a clean edge is a prompt or a strength problem.</span>
+                <strong><a href="/articles/visual-control/text-to-video/">A text-to-video architecture</a></strong>
+                <span>An image model, temporal layers, a text condition, and a sampler on a volume.</span>
+              </div>
+            </li>
+            <li>
+              <span class="roadmap-step">7</span>
+              <div>
+                <strong><a href="/articles/visual-control/time/">Tokens that hold still</a></strong>
+                <span>Temporal consistency and video tokenization. A shared code, a carried edit, a warp residual.</span>
+              </div>
+            </li>
+            <li>
+              <span class="roadmap-step">8</span>
+              <div>
+                <strong><a href="/articles/visual-control/training/">FSDP and FlashAttention</a></strong>
+                <span>Shard the optimizer state. Compute exact attention without storing the score matrix.</span>
+              </div>
+            </li>
+            <li>
+              <span class="roadmap-step">9</span>
+              <div>
+                <strong><a href="/articles/visual-control/production/">A system you can run</a></strong>
+                <span>Typed handoffs, a split between the request and the job, and the measurements from the earlier pages.</span>
               </div>
             </li>
           </ol>
         </section>
-
-        <section aria-labelledby="holding-still">
-          <h2 id="holding-still">Holding an object still</h2>
-          <p>A frame stays still where Avrahami et al. write the source latent back. A shot stays still when that paste happens on every frame under the same mask.</p>
-          <p>Ravi et al. supply the mask across frames. Meng et al. supply the reason to keep the starting noise low: a higher noise level spends faithfulness to the source. The paste still runs at every step. An edge that flickers is a mask that moved between frames, or a noise level high enough that the open region is free to invent a new texture.</p>
+        <section aria-labelledby="edit">
+          <h2 id="edit">The edit these answers serve</h2>
+          <p><a href="/articles/visual-control/holding-still/">Holding an object still</a> is the edit this part was written toward. A prompt is a global condition. A mask from SAM names the region. Latent blending pastes the source back where the mask is closed, at every step of the sampler from the diffusion page. Across frames, the same paste under a tracked mask is what keeps the object from being redrawn.</p>
+          <p>The sampler there is the repair in <a href="/articles/how-models-learn/">part 3</a>, run from the noisy end. These nine pages are the machinery around that repair: the network you can differentiate, the vision routines, the models that name a region, the path the sampler integrates, and the training and the contract that let you run it.</p>
         </section>
 
-        <section aria-labelledby="takeaway">
-          <h2 id="takeaway">What to take with you</h2>
-          <p>The prompt proposes. The mask decides the region. SAM is how you name the object. The inpainting network is how a hole learns to agree with its border. Latent blending is how the original numbers occupy the closed region for the whole walk, loose while layout is still open, tight while texture is being written.</p>
-          <p>If the object moved and you wanted it still, one of three things happened. The closed latent was updated. The mask was open on the object. Or the noise budget was large enough to redraw it.</p>
-        </section>
 
-        <section aria-labelledby="papers">
-          <h2 id="papers">Sources</h2>
-          <ol class="refs">
-            <li>Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Björn Ommer. <a href="https://arxiv.org/abs/2112.10752" target="_blank" rel="noopener noreferrer">High-Resolution Image Synthesis with Latent Diffusion Models</a>. arXiv:2112.10752, 2022.</li>
-            <li>Runway. <a href="https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5" target="_blank" rel="noopener noreferrer">Stable Diffusion v1.5 model card</a>. Autoencoder downsample factor 8, latent channels 4.</li>
-            <li>Runway. <a href="https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting" target="_blank" rel="noopener noreferrer">Stable Diffusion inpainting model card</a>. Five extra U-Net channels: four for the encoded masked image and one for the mask.</li>
-            <li>Alexander Kirillov and colleagues. <a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener noreferrer">Segment Anything</a>. arXiv:2304.02643, 2023.</li>
-            <li>Nikhila Ravi and colleagues. <a href="https://arxiv.org/abs/2408.00714" target="_blank" rel="noopener noreferrer">SAM 2: Segment Anything in Images and Videos</a>. arXiv:2408.00714, 2024.</li>
-            <li>Omri Avrahami, Ohad Fried, and Dani Lischinski. <a href="https://arxiv.org/abs/2206.02779" target="_blank" rel="noopener noreferrer">Blended Latent Diffusion</a>. arXiv:2206.02779, 2022.</li>
-            <li>Chenlin Meng, Yutong He, Yang Song, Jiaming Song, Jiajun Wu, Jun-Yan Zhu, and Stefano Ermon. <a href="https://arxiv.org/abs/2108.01073" target="_blank" rel="noopener noreferrer">SDEdit: Guided Image Synthesis and Editing with Stochastic Differential Equations</a>. arXiv:2108.01073, 2021.</li>
-            <li>Jonathan Ho and Tim Salimans. <a href="https://arxiv.org/abs/2207.12598" target="_blank" rel="noopener noreferrer">Classifier-Free Diffusion Guidance</a>. arXiv:2207.12598, 2022.</li>
-            <li>Hu Ye, Jun Zhang, Sibo Liu, Xiao Han, and Wei Yang. <a href="https://arxiv.org/abs/2308.06721" target="_blank" rel="noopener noreferrer">IP-Adapter: Text Compatible Image Prompt Adapter</a>. arXiv:2308.06721, 2023.</li>
-            <li>Amir Hertz, Ron Mokady, Jay Tenenbaum, Kfir Aberman, Yael Pritch, and Daniel Cohen-Or. <a href="https://arxiv.org/abs/2208.01626" target="_blank" rel="noopener noreferrer">Prompt-to-Prompt Image Editing with Cross Attention Control</a>. arXiv:2208.01626, 2022.</li>
-          </ol>
-        </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
       <nav class="series-links" aria-label="Series">Part 2 of 5. <a href="/articles/inside-the-model/">Introduction</a> · <a href="/articles/the-core-engine/">Previous: The Core Engine</a> · <a href="/articles/how-models-learn/">Next: How Models Learn</a></nav>
     </article>
   </main>
@@ -233,7 +211,10 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 
 </html>
+

@@ -1,66 +1,64 @@
-# Jeff Ong
+# Jeff [Boon Keat] Ong
 
-Principal Software Developer – Toronto, Canada
+Software Developer – Toronto, Canada
 
-[jeff-ong.com](https://jeff-ong.com) · [arcpx.com](https://arcpx.com) · [jeff-ong@outlook.com](mailto:jeff-ong@outlook.com)
+[jeff-ong.com](https://jeff-ong.com) · [linkedin.com/in/jeff-ong](https://linkedin.com/in/jeff-ong) · [jeff-ong@outlook.com](mailto:jeff-ong@outlook.com)
 
 ---
 
 ## Profile
 
-I am a Software Developer with a background in engineering and marketing, focused on developing solutions with compelling user experiences and meaningful impact. I am experienced in building pipelines that bridge technical solutions with business opportunities, defining scopes, identifying value, aligning key stakeholders, and bringing products to users.
+I am a Software Developer with a background in engineering and marketing, focused on developing solutions with meaningful user experiences. I am experienced in bridging technical solutions with business opportunities, identifying value, and bringing impactful products to users.
+
+*De-noising transformer-based agents and harnessing a deterministic systems for responsible AI*
 
 ---
 
 ## Experience
 
-### Jam3 -> Monks | Principal Software Developer
+### Monks | Principal Software Developer
 *2025 - Present*
 
-- Fine-tune LoRA weights to generate creative assets for marketing campaigns.
+- Orchestrated multi-agents workflow to improve output accuracy and efficiency by 60%.
+- Trained model weights to personalized asset generation.
 - Design and develop a serverless architecture to streamline CI/CD and SDLC processes.
 - Lead a team of full-stack developers to build internal tooling, define ontologies, and develop POCs for new business opportunities.
-- Create and maintain technical design documentation and architectural diagrams.
 - Automate context-engineering agents to improve observability by 30%.
 
 ### Amazon | Principal Software Developer
 *2024 - 2025*
 
-- Organized workshops with clients to analyze user flows, identify gaps, and define problem statements.
-- Automated the brand review and approval system to enforce strict compliance and improve efficiency.
-- Supervised a team of data scientists and software engineers to develop a knowledge-base layer.
-- Guided cross-functional teams to achieve KPIs and business metrics.
+- Organized workshops to analyze user flows, identify gaps, and define problem statements.
+- Automated the brand review and approval system to improve efficiency by 25%.
+- Led a team of data scientists to develop a semantic layer and set up the foundation of agentic workflows.
+- Deployed a RAG system to streamline the brand review process and improve productivity by 20%.
 
 ### Meta | Senior Software Developer
 *2018 - 2024*
 
-- Partnered with the WhatsApp.com engineering team to overhaul software infrastructure and automate the migration process to increase productivity and reduce costs.
-- Designed a CMS to streamline site reliability and content management processes.
-- Developed an asset management platform to improve brand communication.
-- Improved permission management with a custom role-based access control extension.
+- Developed an algorithm to manage CMS to reduce costs and improve efficiency by 45%.
+- Automated the translation process across 23 languages for WhatsApp.com legal and blog pages.
+- Enhanced site reliability and content management processes.
+- Developed an internal multi-tenant platform to manage fonts and images.
+- Engineered a role-based access control system to protect data privacy.
 
-### [Contract] Anomaly Games | UX Consultant
-*2024 - 2025*
+---
 
-- Supervised end-to-end UX/UI development for a prediction market platform, defined user journeys, and ensured high usability.
+## Projects
 
-### [Contract] MirrorMe3D | UI Engineer
-*2024 - 2025*
+**ARCPX.com:** A platform to research AI development citing the latest scientific papers and implementations.
 
-- Designed and developed a WebGL 3D analysis platform to manage pre-operative facial scans.
-- Developed a design system from scratch to handle special use cases for clinical operations.
+**Anomaly Games:** Managed end-to-end UX/UI development for a prediction market platform by defining user journeys and ensuring high usability.
+
+**MirrorMe3D:** Developed a 3D analysis platform to manage pre-operative facial scans, and designed a component library to improve development efficiency, standardize the brand experience, and optimize usability.
 
 ---
 
 ## Skills
 
-**ML:** LoRA Training, LLMOps, Agent Orchestration and Evaluation, Semantic Search, Vectorization
+**Machine Learning:** LoRA Training, LLMOps, Agent Orchestration, Evaluation, Semantic Search, Vectorization
 
-**Front-end:** Atomic System Design, Composition, Design System, Iconography
-
-**Back-end:** AWS, GCP, Docker Containerization, SQL, Postgres, Cloud Computing, Knowledge Graph
-
-**Languages:** Python, TypeScript, JavaScript, Cypher, Node.js, Go
+**Programming:** AWS, GCP, Containerization, SQL, Python, Cloud Computing, Knowledge Graph
 
 ---
 

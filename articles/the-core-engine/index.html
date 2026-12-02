@@ -86,6 +86,25 @@
       <nav class="series-links" aria-label="Series">Part 1 of 5. <a href="/articles/inside-the-model/">Previous: Introduction</a> · <a href="/articles/visual-control/">Next: Visual Control</a></nav>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>The query token mixes its neighbors. Bar height is how much each one contributes. The block then gates features and adds the change back.</figcaption>
+          <div aria-hidden="true">
+            <div class="attn">
+              <div class="attn-token" style="--w: 0.15"><b>the</b><i class="bar"></i></div>
+              <div class="attn-token is-query" style="--w: 0.4"><b>bank</b><i class="bar"></i></div>
+              <div class="attn-token" style="--w: 0.22"><b>by</b><i class="bar"></i></div>
+              <div class="attn-token" style="--w: 0.16"><b>the</b><i class="bar"></i></div>
+              <div class="attn-token" style="--w: 1"><b>river</b><i class="bar"></i></div>
+            </div>
+            <div class="ref-flow" style="margin-top: 0.85rem">
+              <div class="ref-node"><b>x</b><span>incoming</span></div>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Attention</b><span>RoPE sets distance</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>SwiGLU</b><span>which features live</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>+ x</b><span>the change is added</span></div></span>
+            </div>
+          </div>
+        </figure>
+
         <aside class="tldr" aria-label="TLDR">
           <h2>TLDR</h2>
           <ul>
@@ -167,6 +186,8 @@
           </ol>
         </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
       <nav class="series-links" aria-label="Series">Part 1 of 5. <a href="/articles/inside-the-model/">Previous: Introduction</a> · <a href="/articles/visual-control/">Next: Visual Control</a></nav>
     </article>
   </main>
@@ -187,6 +208,8 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 

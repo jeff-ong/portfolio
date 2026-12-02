@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: A System You Can Run | Jeff Ong</title>
+  <meta name="description" content="Design a production multimodal system as typed handoffs between models, with a split between the request path and the generation job.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/production/">
+  <meta property="og:title" content="Visual Control: A System You Can Run">
+  <meta property="og:description" content="Design a production multimodal system as typed handoffs between models, with a split between the request path and the generation job.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/production/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: A System You Can Run">
+  <meta name="twitter:description" content="Design a production multimodal system as typed handoffs between models, with a split between the request path and the generation job.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: A System You Can Run",
+      "description": "Design a production multimodal system as typed handoffs between models, with a split between the request path and the generation job.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/production/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: A System You Can Run</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">A multimodal system is a contract between models that fail in different ways. The contract is a set of typed values, a split between the request and the job, and a measurement from the earlier pages.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/training/">Previous: FSDP and FlashAttention</a> · <a href="/articles/visual-control/holding-still/">Next: Holding an object still</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>Encoders answer on the request. Sampling is a job. The asset's embedding is computed once and reused.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-split">
+              <div class="ref-card">
+                <p class="ref-kicker">Request</p>
+                <ol class="stack">
+                  <li><b>Detector</b><span>boxes</span></li>
+                  <li><b>CLIP</b><span>a score</span></li>
+                  <li><b>SAM</b><span>a mask</span></li>
+                </ol>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">Cache</p>
+                <div class="ref-node ref-node--fill"><b>Image embedding</b><span>the picture, not the question</span></div>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">Job</p>
+                <ol class="stack">
+                  <li><b>Diffusion</b><span>queued</span></li>
+                  <li><b>Video</b><span>seed, mask, steps</span></li>
+                  <li class="stop"><b>Result, or the original</b><span>a failed job returns the asset</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>The earlier pages are the types: a box, a mask, an embedding, a flow field, a latent, a track.</li>
+            <li>Encoders stay on the request. Diffusion and video are jobs with a queue, a seed, and a retry.</li>
+            <li>Cache anything that depends only on the asset. The image encoding survives a new question.</li>
+            <li>Ship a change when IoU, a match score, and a warp residual move the right way on a fixed set.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="types">
+          <h2 id="types">The values between the models</h2>
+          <p>A language model emits the request. A diffusion model fills the latent. The handoff is a value with a type, and a missing value is an error rather than a guess.</p>
+          <p>A box comes out of a detector and survives the <a href="/articles/visual-control/boxes-and-convolution/">non-maximum suppression</a> you can read. A mask comes out of SAM, from a click or from the track SAM 2 is following. An embedding comes out of CLIP, one for the frame and one for the caption, and their cosine is a score you can threshold. A flow field comes out of RAFT when an edit has to move between keyframes. A latent comes out of the autoencoder the sampler was trained with. A track id comes out of the assignment on the <a href="/articles/visual-control/motion/">motion page</a>. The model that consumes one of these rejects a missing one.</p>
+        </section>
+        <section aria-labelledby="split">
+          <h2 id="split">Request and job</h2>
+          <p>CLIP, the SAM image encoder, and a detector are one forward pass. They belong on the request. A diffusion sampler and a video sampler are tens of steps on a large activation. They belong on a queue. The request returns a job id. The job stores the seed, the model id, the mask, and the step count, and a retry uses those inputs again. The same seed and the same inputs are the same sample.</p>
+        </section>
+        <section aria-labelledby="cache">
+          <h2 id="cache">The cache</h2>
+          <p>The SAM image embedding and the CLIP image embedding depend on the picture. The question comes later: a new click, a new caption, a new tool. Compute the embedding once per asset and reuse it. Kirillov et al. designed SAM this way, and the same split applies to the connector on the <a href="/articles/visual-control/vision-language/">vision-language page</a>. The connector reads tokens. It does not have to encode the file again.</p>
+        </section>
+        <section aria-labelledby="planner">
+          <h2 id="planner">The planner</h2>
+          <p>The language model emits the typed request. Which tool, which mask, which prompt, which noise budget, and whether the closed region is the person or the room. That last choice is the control policy in <a href="/articles/visual-control/holding-still/">holding an object still</a>. The planner may be wrong about the words. It still has to name the mask. A low mask score, a lost track, or a sampler that did not finish is a state with a response: ask for another click, hold the previous frame, or return the original asset.</p>
+        </section>
+        <section aria-labelledby="measure">
+          <h2 id="measure">What you measure before traffic</h2>
+          <p>Keep a fixed set of images and clips. IoU against labeled masks. A CLIP score when the caption should match the result, and a CLIP score when a refused prompt should have been left alone. The warp residual from the consistency page, on shots whose background should be still. Change a model, a threshold, or a sampler schedule when those numbers move in the direction the change claimed. One generated still is a weaker report than that set.</p>
+        </section>
+        <section aria-labelledby="log">
+          <h2 id="log">The log that makes a bug reproducible</h2>
+          <p>Store the model id, the seed, the hash of the mask, the noise schedule, and the step count. A visual bug is hard to reconstruct from the prompt alone. The latent paste, the flow warp, and the tokenizer each fail in a way that looks like a moved object. The log says which of them ran.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li><a href="/articles/visual-control/">Visual Control</a> collects the nine answers this system is built from. The papers sit on the page that uses them.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/training/">Previous: FSDP and FlashAttention</a> · <a href="/articles/visual-control/holding-still/">Next: Holding an object still</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

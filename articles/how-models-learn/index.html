@@ -86,6 +86,30 @@
       <nav class="series-links" aria-label="Series">Part 3 of 5. <a href="/articles/inside-the-model/">Introduction</a> · <a href="/articles/visual-control/">Previous: Visual Control</a> · <a href="/articles/scaling-with-experts/">Next: Scaling with Experts</a></nav>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>Pretraining repairs something removed from a real example. Preference training then lifts one answer above another.</figcaption>
+          <div aria-hidden="true">
+            <div class="paths">
+              <div class="path">
+                <b>Repair</b>
+                <div class="ref-flow">
+                  <div class="ref-node"><b>Example</b><span>complete</span></div>
+                  <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--quiet"><b>Damaged</b><span>next token, or noise</span></div></span>
+                  <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>Repair</b><span>the original is the label</span></div></span>
+                </div>
+              </div>
+              <div class="path">
+                <b>Prefer</b>
+                <div class="ref-flow">
+                  <div class="ref-node ref-node--fill"><b>Chosen</b><span>rises</span></div>
+                  <div class="ref-node ref-node--quiet"><b>Rejected</b><span>falls</span></div>
+                  <div class="ref-node"><b>Reference</b><span>frozen</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+
         <aside class="tldr" aria-label="TLDR">
           <h2>TLDR</h2>
           <ul>
@@ -185,6 +209,8 @@
           </ol>
         </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
       <nav class="series-links" aria-label="Series">Part 3 of 5. <a href="/articles/inside-the-model/">Introduction</a> · <a href="/articles/visual-control/">Previous: Visual Control</a> · <a href="/articles/scaling-with-experts/">Next: Scaling with Experts</a></nav>
     </article>
   </main>
@@ -205,6 +231,8 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 

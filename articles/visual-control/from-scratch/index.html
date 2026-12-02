@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: A Network from Scratch | Jeff Ong</title>
+  <meta name="description" content="Derive backpropagation for a two-layer network and implement the forward and backward passes in Python.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/from-scratch/">
+  <meta property="og:title" content="Visual Control: A Network from Scratch">
+  <meta property="og:description" content="Derive backpropagation for a two-layer network and implement the forward and backward passes in Python.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/from-scratch/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: A Network from Scratch">
+  <meta name="twitter:description" content="Derive backpropagation for a two-layer network and implement the forward and backward passes in Python.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: A Network from Scratch",
+      "description": "Derive backpropagation for a two-layer network and implement the forward and backward passes in Python.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/from-scratch/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: A Network from Scratch</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">Backpropagation is the chain rule run from the loss back to every weight. A two-layer network is small enough to derive and to run.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/boxes-and-convolution/">Next: Boxes, overlap, and convolution</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>Forward builds y. Backward starts from the residual y − t and walks it back to each weight.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-row">
+              <div class="ref-node"><b>x</b><span>input</span></div>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>W₁, b₁</b><span>linear</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>ReLU</b><span>pass or stop</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>W₂, b₂</b><span>linear</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>y</b><span>prediction</span></div></span>
+            </div>
+            <div class="ref-flow ref-flow--down" style="margin-top: 0.85rem">
+              <div class="ref-node"><b>y − t</b><span>where the slope starts</span></div>
+              <i class="ref-arrow">→</i>
+              <div class="ref-node ref-node--quiet"><b>∂W₂</b><span>residual · h</span></div>
+              <i class="ref-arrow">→</i>
+              <div class="ref-node ref-node--quiet"><b>slope stops</b><span>where ReLU was off</span></div>
+              <i class="ref-arrow">→</i>
+              <div class="ref-node ref-node--quiet"><b>∂W₁</b><span>dz · x</span></div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>The loss is one number. Training needs its slope with respect to every weight.</li>
+            <li>For a linear layer, that slope is the residual times the input, and the transposed weight times the residual.</li>
+            <li>ReLU passes the slope where its input was positive and stops the slope where its input was negative.</li>
+            <li>The program below is that derivation. A finite difference, taken off the corner of ReLU, agrees with it.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="slope">
+          <h2 id="slope">The slope you need</h2>
+          <p>A network with one hidden layer computes three things. A linear map, a pointwise nonlinearity, and a second linear map.</p>
+          <p class="formula">z = W₁x + b₁<br>h = relu(z)<br>y = W₂h + b₂</p>
+          <p>The loss on one example is half the squared distance between y and a target t. The factor of one half is a convenience. It makes the derivative of the loss with respect to y equal to the residual, y − t.</p>
+          <p><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener noreferrer">Rumelhart, Hinton, and Williams (1986)</a> showed that this residual can be pushed back through each layer with the chain rule, and that the resulting slopes are enough to train the weights. The name is backpropagation. It is the chain rule, applied from the loss back to the weights, with the intermediate vectors kept from the forward pass.</p>
+        </section>
+        <section aria-labelledby="linear">
+          <h2 id="linear">A linear layer</h2>
+          <p>Hold h fixed and look at one entry of y. It is a dot product of one row of W₂ with h, plus a bias. Differentiating the loss through the residual gives three slopes.</p>
+          <p class="formula">∂L/∂W₂ = (y − t) h<sup>T</sup><br>∂L/∂b₂ = y − t<br>∂L/∂h = W₂<sup>T</sup> (y − t)</p>
+          <p>The weight learns from the input it actually saw. The input learns from the weight that used it. The same two lines, with x in place of h and z in place of y, are the first layer. Stacking is repeating the pair.</p>
+        </section>
+        <section aria-labelledby="relu">
+          <h2 id="relu">Through ReLU</h2>
+          <p>ReLU is max(z, 0), taken element by element. Where z was positive, a small change in z becomes the same change in h, so the slope passes through unchanged. Where z was negative, h is flat, and the slope stops. At exactly zero the function has a corner. The implementation below takes that slope as zero. The choice at a single point does not change a sum over a dataset of values that are not sitting on the corner.</p>
+        </section>
+        <section aria-labelledby="code">
+          <h2 id="code">The implementation</h2>
+          <p>x, the residual, and the biases are column vectors. W₁ has shape (hidden, input). W₂ has shape (output, hidden). The outer product is the matrix form of residual times input.</p>
+          <pre><code>import numpy as np
+
+def relu(z):
+    return np.maximum(0, z)
+
+def relu_grad(z):
+    # The corner at zero is given slope 0.
+    return (z &gt; 0).astype(z.dtype)
+
+def forward(x, W1, b1, W2, b2):
+    z = W1 @ x + b1
+    h = relu(z)
+    y = W2 @ h + b2
+    return y, z, h
+
+def backward(x, target, W1, b1, W2, b2):
+    y, z, h = forward(x, W1, b1, W2, b2)
+    residual = y - target
+    dW2 = np.outer(residual, h)
+    db2 = residual
+    dh = W2.T @ residual
+    dz = dh * relu_grad(z)
+    dW1 = np.outer(dz, x)
+    db1 = dz
+    return dW1, db1, dW2, db2</code></pre>
+          <p>An update is then each weight minus a step size times its slope. The step is ordinary gradient descent. A framework caches z and h on the way forward and runs these lines on the way back. The cache is the tape. The lines are the backward pass.</p>
+        </section>
+        <section aria-labelledby="check">
+          <h2 id="check">What to check</h2>
+          <p>Pick weights whose hidden units are clearly positive or clearly negative, so no unit sits on the corner. Nudge one weight by a tiny amount in each direction, recompute the loss, and divide the change in loss by the nudge. That ratio is the slope. It matches the matrices returned above. When it does, the derivation and the program are the same object. On the corner the finite difference is one-sided, because ReLU is flat on one side and linear on the other, so check away from zero.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>David E. Rumelhart, Geoffrey E. Hinton, and Ronald J. Williams. <a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener noreferrer">Learning representations by back-propagating errors</a>. Nature 323, 533–536, 1986.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/boxes-and-convolution/">Next: Boxes, overlap, and convolution</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

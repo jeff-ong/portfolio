@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: Tokens That Hold Still | Jeff Ong</title>
+  <meta name="description" content="Temporal consistency and video tokenization: shared codes, edits carried by optical flow, and a warp residual you can measure.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/time/">
+  <meta property="og:title" content="Visual Control: Tokens That Hold Still">
+  <meta property="og:description" content="Temporal consistency and video tokenization: shared codes, edits carried by optical flow, and a warp residual you can measure.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/time/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: Tokens That Hold Still">
+  <meta name="twitter:description" content="Temporal consistency and video tokenization: shared codes, edits carried by optical flow, and a warp residual you can measure.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: Tokens That Hold Still",
+      "description": "Temporal consistency and video tokenization: shared codes, edits carried by optical flow, and a warp residual you can measure.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/time/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: Tokens That Hold Still</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">A frame that should not have moved will move if its code is chosen again from scratch. Consistency is a shared code, a carried edit, and a measurement that catches the miss.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/text-to-video/">Previous: A text-to-video architecture</a> · <a href="/articles/visual-control/training/">Next: FSDP and FlashAttention</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>Separate codes can each look right and still flicker. A cube of codes can keep a still region on the same code. Flow carries an edit between the frames you actually compute.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-split">
+              <div class="ref-card">
+                <p class="ref-kicker">Per frame</p>
+                <div class="frames">
+                  <div class="frame ghost">code</div>
+                  <div class="frame ghost">code</div>
+                  <div class="frame ghost">code</div>
+                </div>
+                <p class="ref-note">nothing ties them</p>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">3D codes</p>
+                <div class="cube">
+                  <i></i><i class="same"></i><i></i>
+                  <i></i><i class="same"></i><i></i>
+                  <i></i><i class="same"></i><i></i>
+                </div>
+                <p class="ref-note">a still column keeps one code</p>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">Carried edit</p>
+                <div class="ref-flow ref-flow--down">
+                  <div class="ref-node"><b>keyframe</b><span>edited</span></div>
+                  <i class="ref-arrow">→</i>
+                  <div class="ref-node"><b>flow</b></div>
+                  <i class="ref-arrow">→</i>
+                  <div class="ref-node"><b>the rest</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>A per-frame tokenizer can reconstruct each picture and still flicker, because nothing ties the codes together.</li>
+            <li>A 3D tokenizer downsamples time as well as space, so a static region can keep a code.</li>
+            <li>An edit of an existing shot stays consistent when it is computed on keyframes and carried by optical flow.</li>
+            <li>Warp the previous frame by the flow and compare. The residual on a static background is the number you watch.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="per-frame">
+          <h2 id="per-frame">One code per frame</h2>
+          <p>Encode each frame with the image autoencoder and you get a stack of latents. Decoding each one is a legal video. The codes were chosen by a network that never saw the neighboring frame, so a collar can shift by a pixel and the grain can be redrawn. The shot is a sequence of good photographs.</p>
+        </section>
+        <section aria-labelledby="cube">
+          <h2 id="cube">A cube of codes</h2>
+          <p><a href="https://arxiv.org/abs/2212.05199" target="_blank" rel="noopener noreferrer">Yu et al. (2022)</a> build MAGVIT around a 3D tokenizer. Convolutions with a time axis compress a clip into a grid of discrete codes, shorter in time than the clip and smaller in space than the frame. A region that did not move can land on the same code twice. The generator predicts codes. A decoder inflates them back to pixels. The consistency you get without extra work is the consistency the tokenizer was willing to store.</p>
+          <p><a href="https://arxiv.org/abs/2310.05737" target="_blank" rel="noopener noreferrer">Yu et al. (2023)</a> change the codebook. Lookup-free quantization replaces the search for the nearest codebook entry with a set of binary decisions, so the vocabulary can be large. The spatial and temporal downsample is still the part that matters for flicker. A causal tokenizer adds one constraint a streaming system can actually run: a frame's code may read the past and may not read the future.</p>
+        </section>
+        <section aria-labelledby="carry">
+          <h2 id="carry">Carrying an edit</h2>
+          <p>When the video already exists and you are changing it, the tokenizer is one place consistency is won. <a href="https://arxiv.org/abs/2307.10373" target="_blank" rel="noopener noreferrer">Geyer et al. (2023)</a> edit a few keyframes with a diffusion model and propagate the internal features to the frames between them along optical flow. TokenFlow is that propagation. The flow field is the one from the <a href="/articles/visual-control/motion/">motion page</a>. A pixel in an intermediate frame reads the edited feature at the place the flow says it came from. The edit is computed a handful of times. The rest of the shot inherits it.</p>
+          <p>The latent paste in <a href="/articles/visual-control/holding-still/">holding an object still</a> is stricter about the closed region. Where the mask is closed, the source latent is written back at every step and on every frame. Flow propagation is how an open region still agrees with itself. The paste is how a closed region keeps the source.</p>
+        </section>
+        <section aria-labelledby="measure">
+          <h2 id="measure">The number you watch</h2>
+          <p>Take frame t, warp it by the flow into the time of frame t+1, and compare it with the frame you produced. On a background that should be still, the residual is flicker, a mask that slipped, or a code that was sampled again. Report that residual on a fixed set of clips before you change the tokenizer or the sampler. The static shots are where this error shows.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>Lijun Yu and colleagues. <a href="https://arxiv.org/abs/2212.05199" target="_blank" rel="noopener noreferrer">MAGVIT: Masked Generative Video Transformer</a>. arXiv:2212.05199, 2022.</li>
+            <li>Lijun Yu and colleagues. <a href="https://arxiv.org/abs/2310.05737" target="_blank" rel="noopener noreferrer">Language Model Beats Diffusion — Tokenizer is Key to Visual Generation</a>. arXiv:2310.05737, 2023.</li>
+            <li>Michal Geyer and colleagues. <a href="https://arxiv.org/abs/2307.10373" target="_blank" rel="noopener noreferrer">TokenFlow: Consistent Diffusion Features for Consistent Video Editing</a>. arXiv:2307.10373, 2023.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/text-to-video/">Previous: A text-to-video architecture</a> · <a href="/articles/visual-control/training/">Next: FSDP and FlashAttention</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

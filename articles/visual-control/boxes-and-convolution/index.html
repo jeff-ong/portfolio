@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: Boxes, Overlap, and Convolution | Jeff Ong</title>
+  <meta name="description" content="Implement intersection over union, greedy non-maximum suppression, and a 2D convolution in Python.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/boxes-and-convolution/">
+  <meta property="og:title" content="Visual Control: Boxes, Overlap, and Convolution">
+  <meta property="og:description" content="Implement intersection over union, greedy non-maximum suppression, and a 2D convolution in Python.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/boxes-and-convolution/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: Boxes, Overlap, and Convolution">
+  <meta name="twitter:description" content="Implement intersection over union, greedy non-maximum suppression, and a 2D convolution in Python.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: Boxes, Overlap, and Convolution",
+      "description": "Implement intersection over union, greedy non-maximum suppression, and a 2D convolution in Python.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/boxes-and-convolution/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: Boxes, Overlap, and Convolution</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">IoU says how much two boxes share. NMS keeps one box when several name the same object. A convolution is a small linear layer applied at every position.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/from-scratch/">Previous: A network from scratch</a> · <a href="/articles/visual-control/vision-language/">Next: ViT, CLIP, SAM, and the language model</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>Overlap is a ratio of areas. NMS keeps the high score and drops the near duplicate. A convolution is one small window, reused everywhere.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-split">
+              <div class="ref-card">
+                <p class="ref-kicker">IoU</p>
+                <div class="iou"><div class="iou-a"><span>A</span></div><div class="iou-b"><span>B</span></div></div>
+                <p class="ref-note">shared area over the union</p>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">NMS</p>
+                <ul class="nms">
+                  <li class="keep"><b>0.92</b><span>keep</span></li>
+                  <li class="drop"><b>0.81</b><span>same object</span></li>
+                  <li class="keep"><b>0.74</b><span>keep, far away</span></li>
+                </ul>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">Convolution</p>
+                <div class="cells">
+                  <i class="on"></i><i class="on"></i><i></i><i></i>
+                  <i class="on"></i><i class="on"></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i>
+                </div>
+                <p class="ref-note">the filled window slides across the grid</p>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>Intersection over union is the shared area divided by the area either box covers.</li>
+            <li>Greedy non-maximum suppression sorts by score and drops a later box that overlaps a kept box too much.</li>
+            <li>A 2D convolution replaces each window of the image with one weighted sum.</li>
+            <li>The mathematical convolution flips the kernel first. A learned kernel can store that flip, so the implementation writes the unflipped sum.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="iou">
+          <h2 id="iou">Intersection over union</h2>
+          <p>A box is two corners, (x1, y1) and (x2, y2), with x2 greater than x1 and y2 greater than y1. The intersection is the overlap of the two intervals on x, times the overlap of the two intervals on y. An empty interval means the boxes do not meet, and the score is zero. The union is the sum of the two areas minus the intersection, so the shared rectangle is counted once.</p>
+          <p class="formula">IoU(A, B) = area(A ∩ B) / area(A ∪ B)</p>
+          <p>A score of 1 is the same box. A score of 0 is no shared pixel. <a href="https://arxiv.org/abs/1504.08083" target="_blank" rel="noopener noreferrer">Girshick (2015)</a> uses this number in Fast R-CNN as the match between a prediction and a labeled box, and again when several predictions of one object have to become one.</p>
+        </section>
+        <section aria-labelledby="nms">
+          <h2 id="nms">Non-maximum suppression</h2>
+          <p>A detector often emits a crowd of boxes on one person. Non-maximum suppression keeps the highest score and removes the rest of that crowd.</p>
+          <p>Sort by score, highest first. Keep the first box. Any remaining box whose IoU with it is above a threshold names the same object, and it goes. Repeat with whatever remains. A box that was removed does not remove others. The threshold is the decision. A low threshold keeps fewer boxes. A high one lets two people who stand close both survive.</p>
+          <p>Neubeck and Van Gool (2006) study this greedy pass. The function below is that pass. The comparison is the IoU from the previous section.</p>
+        </section>
+        <section aria-labelledby="conv">
+          <h2 id="conv">A convolution you can read</h2>
+          <p>A kernel is a small grid of weights. At each position of the image, lay the kernel on the window underneath it, multiply entry by entry, and add. The sum is one output pixel. Slide by one pixel and repeat. With no invented border, the output is smaller than the input by the kernel's width and height, minus one.</p>
+          <p>The mathematical convolution flips the kernel before that sum. The loops below do the unflipped sum, which is cross-correlation. <a href="https://doi.org/10.1109/5.726791" target="_blank" rel="noopener noreferrer">LeCun, Bottou, Bengio, and Haffner (1998)</a> train kernels of this kind for document recognition. A learned kernel can store its own flip, so a training run that never flips and a formula that always flips learn the same family of filters. Libraries follow the unflipped sum. The code should too.</p>
+          <p>The same window and the same weights, at every position. Weight sharing is why a convnet can look for an edge anywhere in the frame, and why the parameter count is the kernel, not the image. The backward pass is the linear-layer slope from the previous page, summed over every window that used the kernel.</p>
+        </section>
+        <section aria-labelledby="code">
+          <h2 id="code">The three functions</h2>
+          <pre><code>import numpy as np
+
+def iou(a, b):
+    # Boxes are (x1, y1, x2, y2), with x2 &gt; x1 and y2 &gt; y1.
+    x1 = max(a[0], b[0])
+    y1 = max(a[1], b[1])
+    x2 = min(a[2], b[2])
+    y2 = min(a[3], b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    union = area_a + area_b - inter
+    if union == 0:
+        return 0.0
+    return inter / union
+
+def nms(boxes, scores, iou_threshold):
+    order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+    keep = []
+    while order:
+        i = order.pop(0)
+        keep.append(i)
+        order = [j for j in order if iou(boxes[i], boxes[j]) &lt;= iou_threshold]
+    return keep
+
+def conv2d(image, kernel):
+    # Valid cross-correlation. Deep-learning libraries call this a convolution.
+    image = np.asarray(image, dtype=float)
+    kernel = np.asarray(kernel, dtype=float)
+    kh, kw = kernel.shape
+    out_h = image.shape[0] - kh + 1
+    out_w = image.shape[1] - kw + 1
+    out = np.zeros((out_h, out_w))
+    for i in range(out_h):
+        for j in range(out_w):
+            window = image[i:i + kh, j:j + kw]
+            out[i, j] = np.sum(window * kernel)
+    return out</code></pre>
+          <p>Two checks are worth running before you trust a detector that calls these. A box against itself scores 1. A box and a shifted copy of half its area score the overlap you can compute by hand, 1/7 for the unit squares from (0, 0) to (2, 2) and from (1, 1) to (3, 3). For NMS, two heavily overlapping boxes and one far away, with the highest score on one of the pair, keep the high score and the far box.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>Ross Girshick. <a href="https://arxiv.org/abs/1504.08083" target="_blank" rel="noopener noreferrer">Fast R-CNN</a>. arXiv:1504.08083, 2015.</li>
+            <li>Yann LeCun, Léon Bottou, Yoshua Bengio, and Patrick Haffner. <a href="https://doi.org/10.1109/5.726791" target="_blank" rel="noopener noreferrer">Gradient-based learning applied to document recognition</a>. Proceedings of the IEEE 86(11), 1998.</li>
+            <li>Alexander Neubeck and Luc Van Gool. Efficient non-maximum suppression. International Conference on Pattern Recognition, 2006.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/from-scratch/">Previous: A network from scratch</a> · <a href="/articles/visual-control/vision-language/">Next: ViT, CLIP, SAM, and the language model</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

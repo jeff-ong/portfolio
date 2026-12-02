@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: ViT, CLIP, SAM, and the Language Model | Jeff Ong</title>
+  <meta name="description" content="How a vision transformer, CLIP, SAM, and a vision-language model ask three different questions of one picture.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/vision-language/">
+  <meta property="og:title" content="Visual Control: ViT, CLIP, SAM, and the Language Model">
+  <meta property="og:description" content="How a vision transformer, CLIP, SAM, and a vision-language model ask three different questions of one picture.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/vision-language/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: ViT, CLIP, SAM, and the Language Model">
+  <meta name="twitter:description" content="How a vision transformer, CLIP, SAM, and a vision-language model ask three different questions of one picture.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: ViT, CLIP, SAM, and the Language Model",
+      "description": "How a vision transformer, CLIP, SAM, and a vision-language model ask three different questions of one picture.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/vision-language/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: ViT, CLIP, SAM, and the Language Model</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">A vision transformer turns a picture into a sequence. CLIP puts that sequence in the same space as a sentence. SAM and a language model ask the sequence two further questions.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/boxes-and-convolution/">Previous: Boxes, overlap, and convolution</a> · <a href="/articles/visual-control/motion/">Next: Flow, video, and a track</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>One picture becomes a sequence. CLIP, SAM, and a language model ask that sequence three questions.</figcaption>
+          <div aria-hidden="true">
+            <div class="paths">
+              <div class="path"><b>ViT</b><div class="ref-flow"><div class="ref-node"><b>Image</b><span>patches</span></div><span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>Sequence</b><span>one token per patch</span></div></span></div></div>
+              <div class="path"><b>CLIP</b><div class="ref-flow"><div class="ref-node"><b>Image</b></div><span class="ref-step"><i class="ref-arrow">↔</i><div class="ref-node"><b>Caption</b><span>cosine, same space</span></div></span></div></div>
+              <div class="path"><b>SAM</b><div class="ref-flow"><div class="ref-node"><b>Click</b><span>or a box</span></div><span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>3 masks</b><span>pick the object</span></div></span></div></div>
+              <div class="path"><b>VLM</b><div class="ref-flow"><div class="ref-node"><b>Tokens</b></div><span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Connector</b></div></span><span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>Sentence</b><span>or a tool call</span></div></span></div></div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>ViT cuts the image into patches and runs a transformer on the sequence.</li>
+            <li>CLIP trains an image encoder and a text encoder so a true pair scores higher than the mismatches in the batch.</li>
+            <li>SAM keeps the vision transformer, takes a click or a box, and returns a mask. One click produces three masks, because a point is ambiguous.</li>
+            <li>A vision-language model hands image tokens to a language model. The connector between them is the new piece.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="vit">
+          <h2 id="vit">A picture as a sequence</h2>
+          <p><a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener noreferrer">Dosovitskiy et al. (2020)</a> divide an image into patches of fixed size, flatten each patch, and multiply by one matrix. That product is a token. A learned vector is added for the patch position, a class token is prepended, and a transformer encoder mixes the sequence. The class token, read at the end, is the vector a classifier sees.</p>
+          <p>The patch is the pixel's equivalent of a word. Nothing inside the patch is attended over. The transformer starts at the patch grid. A finer patch is a longer sequence and a sharper grid. The cost follows the square of that length, which is the attention cost from <a href="/articles/the-core-engine/">part 1</a>.</p>
+        </section>
+        <section aria-labelledby="clip">
+          <h2 id="clip">A shared space with a sentence</h2>
+          <p><a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener noreferrer">Radford et al. (2021)</a> train two encoders on pairs collected as an image and a caption. In a batch of N pairs, each image is a row and each caption is a row, both normalized to length one. Their product, divided by a learned temperature, is an N by N table of scores. The diagonal entries are the true pairs.</p>
+          <p>The loss is the average of two cross-entropies. Each image should pick its caption out of the column. Each caption should pick its image out of the row. The result is a shared space. A sentence and a picture can be compared by the cosine of their vectors. Later pages use that cosine as the score for whether a prompt matches a frame.</p>
+        </section>
+        <section aria-labelledby="sam">
+          <h2 id="sam">A mask for a prompt</h2>
+          <p><a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener noreferrer">Kirillov et al. (2023)</a> keep the vision transformer and change the question. The image encoder, a ViT, runs once. A prompt encoder takes a click, a box, or a coarse mask. A light decoder returns a segmentation. One click is ambiguous. The point on a shoulder can mean the person, the shirt, or the arm. The decoder is trained to offer three masks and a score for each. Further clicks are cheap because the image encoding is cached.</p>
+          <p>The mask is the region an edit is allowed to touch. <a href="/articles/visual-control/holding-still/">Holding an object still</a> spends that region. <a href="https://arxiv.org/abs/2408.00714" target="_blank" rel="noopener noreferrer">Ravi et al. (2024)</a> extend the same prompt to video in SAM 2, with a memory that follows the object. The motion page compares that memory with a tracker built from boxes.</p>
+        </section>
+        <section aria-labelledby="vlm">
+          <h2 id="vlm">A language model that can see</h2>
+          <p>CLIP stops at a score. When the output is a sentence about the picture, or a decision about which tool to call, the image has to become tokens a language model can read.</p>
+          <p><a href="https://arxiv.org/abs/2204.14198" target="_blank" rel="noopener noreferrer">Alayrac et al. (2022)</a> do this in Flamingo. A perceiver resampler turns a variable pile of visual features into a fixed handful of tokens. Gated cross-attention layers, inserted into a frozen language model, read those tokens while the model writes.</p>
+          <p><a href="https://arxiv.org/abs/2301.12597" target="_blank" rel="noopener noreferrer">Li et al. (2023)</a> freeze both ends in BLIP-2. A Q-Former, a small transformer with a set of learned queries, pulls a few tokens out of a frozen image encoder. Those tokens are what the frozen language model attends to.</p>
+          <p><a href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener noreferrer">Liu et al. (2023)</a> take the shorter path in LLaVA. The grid of tokens from a CLIP vision encoder is mapped by a learned projection into the language model's embedding width, and the language model is trained to answer from them. The projection is the connector. The vision encoder and the language model are the parts you already know how to run.</p>
+          <p>Three questions, one picture. CLIP asks whether the caption matches. SAM asks which pixels belong to the prompt. The language model asks what to say, or which tool to call, given the tokens. A system that runs all three caches the image encoding, because none of the questions change the picture.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>Alexey Dosovitskiy and colleagues. <a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener noreferrer">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>. arXiv:2010.11929, 2020.</li>
+            <li>Alec Radford and colleagues. <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener noreferrer">Learning Transferable Visual Models From Natural Language Supervision</a>. arXiv:2103.00020, 2021.</li>
+            <li>Alexander Kirillov and colleagues. <a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener noreferrer">Segment Anything</a>. arXiv:2304.02643, 2023.</li>
+            <li>Nikhila Ravi and colleagues. <a href="https://arxiv.org/abs/2408.00714" target="_blank" rel="noopener noreferrer">SAM 2: Segment Anything in Images and Videos</a>. arXiv:2408.00714, 2024.</li>
+            <li>Jean-Baptiste Alayrac and colleagues. <a href="https://arxiv.org/abs/2204.14198" target="_blank" rel="noopener noreferrer">Flamingo: a Visual Language Model for Few-Shot Learning</a>. arXiv:2204.14198, 2022.</li>
+            <li>Junnan Li, Dongxu Li, Silvio Savarese, and Steven Hoi. <a href="https://arxiv.org/abs/2301.12597" target="_blank" rel="noopener noreferrer">BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models</a>. arXiv:2301.12597, 2023.</li>
+            <li>Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong Jae Lee. <a href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener noreferrer">Visual Instruction Tuning</a>. arXiv:2304.08485, 2023.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/boxes-and-convolution/">Previous: Boxes, overlap, and convolution</a> · <a href="/articles/visual-control/motion/">Next: Flow, video, and a track</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

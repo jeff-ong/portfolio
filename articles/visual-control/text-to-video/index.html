@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: A Text-to-Video Architecture | Jeff Ong</title>
+  <meta name="description" content="How to design a text-to-video model from an image prior, temporal layers, a text condition, and a sampler on a latent volume.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/text-to-video/">
+  <meta property="og:title" content="Visual Control: A Text-to-Video Architecture">
+  <meta property="og:description" content="How to design a text-to-video model from an image prior, temporal layers, a text condition, and a sampler on a latent volume.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/text-to-video/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: A Text-to-Video Architecture">
+  <meta name="twitter:description" content="How to design a text-to-video model from an image prior, temporal layers, a text condition, and a sampler on a latent volume.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: A Text-to-Video Architecture",
+      "description": "How to design a text-to-video model from an image prior, temporal layers, a text condition, and a sampler on a latent volume.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/text-to-video/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: A Text-to-Video Architecture</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">A text-to-video model is an image model with a time axis. The new layers are the ones that mix frames. The tokenizer and the sampler come from the image model.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/diffusion/">Previous: Diffusion, DDIM, and flow matching</a> · <a href="/articles/visual-control/time/">Next: Tokens that hold still</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>An image model, plus a layer that can see the same place in neighboring frames. Text, and sometimes the first frame, are conditions.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-flow">
+              <div class="ref-node"><b>Text</b><span>cross-attention</span></div>
+              <div class="ref-node ref-node--quiet"><b>Frame 0</b><span>optional</span></div>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Latent</b><span>time × height × width</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>Temporal layer</b><span>attention or a short conv</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>Frames</b></div></span>
+            </div>
+            <div class="frames" style="margin-top: 0.8rem">
+              <div class="frame">t</div>
+              <div class="frame">t+1</div>
+              <div class="frame">t+2</div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>Generate in a latent. A per-frame autoencoder is the starting point. A 3D tokenizer is the one that can share a code across time.</li>
+            <li>Insert temporal attention or a temporal convolution after the spatial layers of an image model, and train those layers on video.</li>
+            <li>Condition on text through cross-attention. Condition on a first frame by extra channels or extra tokens.</li>
+            <li>The sampler is the DDIM step or the flow step, applied to a volume. Coherence is the temporal layer's job.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="latent">
+          <h2 id="latent">Latent first</h2>
+          <p>An image latent diffusion model compresses a frame before any denoising. A video at that rate is a stack of those grids. If each frame is encoded alone, the stack has shape frames by height-over-8 by width-over-8 by 4, for the autoencoder used in the <a href="/articles/visual-control/holding-still/">holding-still</a> edit. <a href="https://arxiv.org/abs/2304.08818" target="_blank" rel="noopener noreferrer">Blattmann et al., Align your Latents (2023)</a>, start there. The image autoencoder stays. A tokenizer that also downsamples time, the subject of the next page, is how a static background becomes one code instead of a pile of similar ones.</p>
+        </section>
+        <section aria-labelledby="layers">
+          <h2 id="layers">What is new in the denoiser</h2>
+          <p>The spatial layers already know how to denoise a picture, because they were trained as an image model. Video training adds a layer that sees across time at one spatial position. That layer is a temporal attention, or a convolution whose kernel covers a few frames. Blattmann et al. insert those layers into a pretrained image model and train them on video. The image prior is the initialization. The temporal layers are the part that has to learn motion.</p>
+          <p><a href="https://arxiv.org/abs/2210.02303" target="_blank" rel="noopener noreferrer">Ho et al. (2022)</a> cascade the resolution instead of asking one network for the final pixels. Imagen Video generates a short low-resolution clip, then a spatial super-resolution, then a temporal super-resolution. Each stage is a diffusion model with a smaller job. The cascade is the design when one latent grid is too coarse and too short.</p>
+        </section>
+        <section aria-labelledby="conditions">
+          <h2 id="conditions">Text, and maybe a first frame</h2>
+          <p>Text enters as it does for images. A frozen text encoder, CLIP or T5, produces tokens, and cross-attention inside the denoiser reads them. The CLIP space is the one from the vision-language page. T5 is a second choice when the caption is long and the match has to follow the wording.</p>
+          <p>A first frame is a different condition. Encode it and concatenate it onto the noisy latent, or pass it as its own tokens. <a href="https://arxiv.org/abs/2311.15127" target="_blank" rel="noopener noreferrer">Blattmann et al., Stable Video Diffusion (2023)</a>, fine-tune a latent video model for image-to-video and also pass the frame rate and a measure of how much motion the clip should contain, so the same weights can be asked for a calm shot or a fast one.</p>
+        </section>
+        <section aria-labelledby="sampler">
+          <h2 id="sampler">The sampler on a volume</h2>
+          <p>The reverse step is the DDIM step or the flow step from the diffusion page, now on a latent with a time axis. One shared noise map for every frame freezes the clip. An independent noise map for every frame, with no temporal layer, flickers. The temporal layer is what makes neighboring frames share a decision.</p>
+          <p>A production job runs this sampler off the request path. It is tens of steps on a volume. The last page splits that job from the encoders that can answer immediately.</p>
+        </section>
+        <section aria-labelledby="specify">
+          <h2 id="specify">What you specify before you train</h2>
+          <p>Six choices are the architecture. The resolution of the latent. The number of frames in a training clip. Which image checkpoint you start from. Whether the temporal layer is attention or convolution. Which text encoder. Whether a first frame is a condition, or the clip is text alone. The papers above show that those choices compose. Copying one paper whole is a separate decision.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>Andreas Blattmann and colleagues. <a href="https://arxiv.org/abs/2304.08818" target="_blank" rel="noopener noreferrer">Align your Latents: High-Resolution Video Synthesis with Latent Diffusion Models</a>. arXiv:2304.08818, 2023.</li>
+            <li>Jonathan Ho and colleagues. <a href="https://arxiv.org/abs/2210.02303" target="_blank" rel="noopener noreferrer">Imagen Video: High Definition Video Generation with Diffusion Models</a>. arXiv:2210.02303, 2022.</li>
+            <li>Andreas Blattmann and colleagues. <a href="https://arxiv.org/abs/2311.15127" target="_blank" rel="noopener noreferrer">Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets</a>. arXiv:2311.15127, 2023.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/diffusion/">Previous: Diffusion, DDIM, and flow matching</a> · <a href="/articles/visual-control/time/">Next: Tokens that hold still</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

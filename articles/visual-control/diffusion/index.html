@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: Diffusion, DDIM, and Flow Matching | Jeff Ong</title>
+  <meta name="description" content="How DDPM, DDIM, and flow matching train a model to walk from noise back to a sample.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/diffusion/">
+  <meta property="og:title" content="Visual Control: Diffusion, DDIM, and Flow Matching">
+  <meta property="og:description" content="How DDPM, DDIM, and flow matching train a model to walk from noise back to a sample.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/diffusion/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: Diffusion, DDIM, and Flow Matching">
+  <meta name="twitter:description" content="How DDPM, DDIM, and flow matching train a model to walk from noise back to a sample.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: Diffusion, DDIM, and Flow Matching",
+      "description": "How DDPM, DDIM, and flow matching train a model to walk from noise back to a sample.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/diffusion/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: Diffusion, DDIM, and Flow Matching</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">A diffusion model learns to undo a noise schedule. DDPM samples that undo with a fresh draw each step. DDIM and flow matching follow a path you can integrate.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/motion/">Previous: Flow, video, and a track</a> · <a href="/articles/visual-control/text-to-video/">Next: A text-to-video architecture</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>Three ways to walk between data and noise. The network is trained for one of them. The sampler has to match.</figcaption>
+          <div aria-hidden="true">
+            <div class="paths">
+              <div class="path">
+                <b>DDPM</b>
+                <div>
+                  <div class="ref-flow">
+                    <div class="ref-node"><b>x<sub>0</sub></b><span>data</span></div>
+                    <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>x<sub>t</sub></b><span>one draw of noise</span></div></span>
+                  </div>
+                  <div class="ref-flow" style="margin-top: 0.4rem">
+                    <div class="ref-node"><b>x<sub>t</sub></b></div>
+                    <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--quiet"><b>step</b><span>mean, plus a coin flip</span></div></span>
+                    <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>x<sub>0</sub></b><span>back toward the data</span></div></span>
+                  </div>
+                </div>
+              </div>
+              <div class="path">
+                <b>DDIM</b>
+                <div class="ref-flow">
+                  <div class="ref-node"><b>x<sub>0</sub></b></div>
+                  <span class="ref-step"><i class="ref-arrow">↔</i><div class="ref-node"><b>x<sub>t</sub></b><span>no coin flip, steps can be skipped</span></div></span>
+                </div>
+              </div>
+              <div class="path">
+                <b>Flow</b>
+                <div class="ref-flow">
+                  <div class="ref-node"><b>data</b></div>
+                  <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node ref-node--fill"><b>velocity</b><span>a straight line</span></div></span>
+                  <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>noise</b></div></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>The forward process has a closed form. Any noise level is one draw.</li>
+            <li>DDPM trains the network to predict the noise that was added, then steps backward with a small random term.</li>
+            <li>DDIM uses the same network and drops the random term. The walk is deterministic, and it can skip steps.</li>
+            <li>Flow matching trains a velocity along a straight path between data and noise. Sampling integrates that velocity.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="where">
+          <h2 id="where">Where this sits</h2>
+          <p>This page is the training walk and the sampler. <a href="/articles/how-models-learn/">Part 3</a> is why a repair of damaged data is a training objective. <a href="/articles/visual-control/holding-still/">Holding an object still</a> runs the sampler from a noisy copy of a photograph, with a mask deciding which latent may change.</p>
+        </section>
+        <section aria-labelledby="forward">
+          <h2 id="forward">The forward process</h2>
+          <p><a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener noreferrer">Ho, Jain, and Abbeel (2020)</a> define a sequence of noisier copies of a data point x₀. One step adds a little Gaussian noise. The result at step t does not require the steps in between.</p>
+          <p class="formula">x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) ε, &nbsp; ε ~ Normal(0, I)</p>
+          <p>ᾱ<sub>t</sub> is the fraction of the original signal still present. It shrinks toward zero as t grows. At the last step the sample is noise. The forward direction is this draw.</p>
+        </section>
+        <section aria-labelledby="ddpm">
+          <h2 id="ddpm">DDPM</h2>
+          <p>The training target is the noise. Draw t, draw ε, build x<sub>t</sub>, and ask the network ε<sub>θ</sub>(x<sub>t</sub>, t) to return ε. The loss is the squared error of that guess. Ho et al. show this is a reweighted variational bound on the likelihood of the data. The bound is why the simple loss is enough.</p>
+          <p>Sampling runs the schedule backward. Written with the noise prediction, the mean of the reverse step is</p>
+          <p class="formula">μ = (1 / √α<sub>t</sub>) ( x<sub>t</sub> − (β<sub>t</sub> / √(1 − ᾱ<sub>t</sub>)) ε<sub>θ</sub>(x<sub>t</sub>, t) )</p>
+          <p>x<sub>t−1</sub> is that mean plus a Gaussian whose variance is fixed by the schedule. β<sub>t</sub> is the variance added at step t, α<sub>t</sub> = 1 − β<sub>t</sub>, and ᾱ<sub>t</sub> is the product of every α up to t. The extra Gaussian is why two walks from one seed still differ, and why a walk that starts near pure noise is free to change layout.</p>
+        </section>
+        <section aria-labelledby="ddim">
+          <h2 id="ddim">DDIM</h2>
+          <p><a href="https://arxiv.org/abs/2010.02502" target="_blank" rel="noopener noreferrer">Song, Meng, and Ermon (2020)</a> keep the trained noise predictor and change the reverse step. First recover a guess of the clean point.</p>
+          <p class="formula">x̂<sub>0</sub> = ( x<sub>t</sub> − √(1 − ᾱ<sub>t</sub>) ε<sub>θ</sub> ) / √ᾱ<sub>t</sub></p>
+          <p>Then step to an earlier noise level along the direction of the predicted noise. With the random term set to zero,</p>
+          <p class="formula">x<sub>t−1</sub> = √ᾱ<sub>t−1</sub> x̂<sub>0</sub> + √(1 − ᾱ<sub>t−1</sub>) ε<sub>θ</sub></p>
+          <p>The same network, a deterministic map. Because the map does not depend on visiting every t, a subsequence of the schedule is a legal sampler, which is why a few dozen steps stand in for a thousand. Because the map is deterministic, it has a reverse. Encode a photograph by running the step upward, edit, and run it downward. An edit of an existing image wants that inversion.</p>
+        </section>
+        <section aria-labelledby="flow">
+          <h2 id="flow">Flow matching</h2>
+          <p><a href="https://arxiv.org/abs/2210.02747" target="_blank" rel="noopener noreferrer">Lipman et al. (2022)</a> write the path as a velocity instead of a noising of a pixel. <a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noopener noreferrer">Liu, Gong, and Liu (2022)</a> take the straight version, rectified flow. On this page the clock runs from data to noise. x₀ is data, x₁ is noise, and</p>
+          <p class="formula">x<sub>t</sub> = (1 − t) x<sub>0</sub> + t x<sub>1</sub></p>
+          <p>The velocity along that line is constant, x₁ − x₀. The network v<sub>θ</sub>(x<sub>t</sub>, t) is trained to match it, by squared error, on t drawn from the unit interval. Lipman et al. label the ends the other way, noise first. The segment is the same line. Their conditional flow-matching result is why regressing this velocity, which you can compute from the two ends you sampled, trains the marginal field you actually sample.</p>
+          <p><a href="https://arxiv.org/abs/2403.03206" target="_blank" rel="noopener noreferrer">Esser et al. (2024)</a> scale the straight path, with a transformer in place of a U-Net, for high-resolution synthesis. Sampling starts at t = 1 and follows v<sub>θ</sub> down to t = 0 with an ordinary differential-equation step.</p>
+          <p>Predicting noise, predicting the clean point, and predicting velocity are three targets for a path from data to noise. The sampler has to be the one that belongs to the target. A DDPM step applied to a velocity network is a different process.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>Jonathan Ho, Ajay Jain, and Pieter Abbeel. <a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener noreferrer">Denoising Diffusion Probabilistic Models</a>. arXiv:2006.11239, 2020.</li>
+            <li>Jiaming Song, Chenlin Meng, and Stefano Ermon. <a href="https://arxiv.org/abs/2010.02502" target="_blank" rel="noopener noreferrer">Denoising Diffusion Implicit Models</a>. arXiv:2010.02502, 2020.</li>
+            <li>Yaron Lipman and colleagues. <a href="https://arxiv.org/abs/2210.02747" target="_blank" rel="noopener noreferrer">Flow Matching for Generative Modeling</a>. arXiv:2210.02747, 2022.</li>
+            <li>Xingchao Liu, Chengyue Gong, and Qiang Liu. <a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noopener noreferrer">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>. arXiv:2209.03003, 2022.</li>
+            <li>Patrick Esser and colleagues. <a href="https://arxiv.org/abs/2403.03206" target="_blank" rel="noopener noreferrer">Scaling Rectified Flow Transformers for High-Resolution Image Synthesis</a>. arXiv:2403.03206, 2024.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/motion/">Previous: Flow, video, and a track</a> · <a href="/articles/visual-control/text-to-video/">Next: A text-to-video architecture</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

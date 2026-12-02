@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Control: FSDP and FlashAttention | Jeff Ong</title>
+  <meta name="description" content="How FSDP shards optimizer state across GPUs, and how FlashAttention computes exact attention without storing the score matrix.">
+  <meta name="author" content="Jeff Ong">
+  <link rel="canonical" href="https://jeff-ong.com/articles/visual-control/training/">
+  <meta property="og:title" content="Visual Control: FSDP and FlashAttention">
+  <meta property="og:description" content="How FSDP shards optimizer state across GPUs, and how FlashAttention computes exact attention without storing the score matrix.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jeff-ong.com/articles/visual-control/training/">
+  <meta property="article:published_time" content="2026-11-14">
+  <meta property="article:author" content="Jeff Ong">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Visual Control: FSDP and FlashAttention">
+  <meta name="twitter:description" content="How FSDP shards optimizer state across GPUs, and how FlashAttention computes exact attention without storing the score matrix.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Visual Control: FSDP and FlashAttention",
+      "description": "How FSDP shards optimizer state across GPUs, and how FlashAttention computes exact attention without storing the score matrix.",
+      "datePublished": "2026-11-14",
+      "dateModified": "2026-11-14",
+      "author": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Jeff Ong",
+        "url": "https://jeff-ong.com/"
+      },
+      "mainEntityOfPage": "https://jeff-ong.com/articles/visual-control/training/",
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Visual Control"
+      },
+      "inLanguage": "en"
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Jeff Ong">JO</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="/#writing">Articles</a></li>
+        <li><a href="/#experiments">Experiments</a></li>
+        <li><a href="/Resume-Jeff-Ong.md" download="Jeff-Ong-Resume.md">Resume</a></li>
+      </ul>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span class="theme-icon theme-icon--light" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-icon--dark" aria-hidden="true">☾</span>
+    </button>
+  </header>
+
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/articles/visual-control/"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Visual Control</a>
+      <h1 class="article-title">Visual Control: FSDP and FlashAttention</h1>
+      <time class="project-date" datetime="2026-11-14">November 14, 2026</time>
+      <p class="article-dek">FSDP shards the weights, the gradients, and the optimizer so a large model fits across GPUs. FlashAttention computes the same attention without storing the score matrix.</p>
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/time/">Previous: Tokens that hold still</a> · <a href="/articles/visual-control/production/">Next: A system you can run</a></nav>
+
+      <div class="article-body">
+        <figure class="ref">
+          <figcaption>FSDP gathers a block only while it runs, then shards it again. FlashAttention computes the same scores in tiles, so the N × N matrix is never stored.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-split">
+              <div class="ref-card">
+                <p class="ref-kicker">FSDP</p>
+                <div class="ref-flow ref-flow--down">
+                  <div class="ref-node ref-node--quiet"><b>shards</b><span>one piece on each GPU</span></div>
+                  <i class="ref-arrow">→</i>
+                  <div class="ref-node ref-node--fill"><b>one block</b><span>gathered only to run</span></div>
+                  <i class="ref-arrow">→</i>
+                  <div class="ref-node ref-node--quiet"><b>shards</b><span>split again after</span></div>
+                </div>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">Full scores</p>
+                <div class="cells">
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                </div>
+                <p class="ref-note">the matrix that does not have to be stored</p>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">Tiled</p>
+                <div class="cells">
+                  <i class="on"></i><i class="on"></i><i></i><i></i>
+                  <i class="on"></i><i class="on"></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i>
+                </div>
+                <p class="ref-note">one tile in on-chip memory, then the next</p>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <aside class="tldr" aria-label="TLDR">
+          <h2>TLDR</h2>
+          <ul>
+            <li>Adam's two moment buffers, kept in full precision, dominate the memory of a training step.</li>
+            <li>ZeRO stage 3 and FSDP give every rank a shard of that state, and gather a layer only while it runs.</li>
+            <li>Standard attention writes an N by N matrix. A video token sequence makes that matrix the memory wall.</li>
+            <li>FlashAttention tiles the scores, keeps a running softmax, and matches exact attention.</li>
+          </ul>
+        </aside>
+        <section aria-labelledby="bytes">
+          <h2 id="bytes">The bytes</h2>
+          <p>A parameter stored for inference in half precision is two bytes. Training with Adam in mixed precision also keeps a gradient, a full-precision master copy, and two moment buffers. The usual accounting is about sixteen bytes per parameter instead of two. <a href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener noreferrer">Rajbhandari et al. (2020)</a> start from that gap. The optimizer is why a model that fits on one GPU for serving does not fit on one GPU for a training step. <a href="/articles/serving-the-model/">Part 5</a> is the serving side of that split, where the weights can stay packed and the past attention can stay cached.</p>
+        </section>
+        <section aria-labelledby="fsdp">
+          <h2 id="fsdp">FSDP</h2>
+          <p>ZeRO stage 3 shards the parameters, the gradients, and the optimizer state across the data-parallel ranks. No rank holds the full model. Before a unit of the network runs, the ranks all-gather that unit's parameters. The forward and the backward use the full unit. After the backward, a reduce-scatter leaves each rank with its shard of the gradient, and the gathered parameters are dropped.</p>
+          <p><a href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener noreferrer">Zhao et al. (2023)</a> implement this as PyTorch FSDP. The unit you shard is a design choice. A whole transformer block gathers once and then does a lot of math. A single matrix gathers often and computes little. Prefetch the next unit's parameters while the current unit runs, so the all-gather sits behind the compute. A video model and a language model shard the same way. The difference is the activation memory, which this sharding leaves in place.</p>
+        </section>
+        <section aria-labelledby="flash">
+          <h2 id="flash">FlashAttention</h2>
+          <p>Attention on a sequence of length N produces an N by N score matrix. The arithmetic is real, and the bytes are the limit. That matrix is written out and read back. A clip of tokens makes N large, which is the sequence length <a href="/articles/the-core-engine/">part 1</a> already priced as a square.</p>
+          <p><a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener noreferrer">Dao et al. (2022)</a> keep the definition and change the schedule. Query, key, and value are loaded in tiles that fit in on-chip memory. A tile of scores is computed there. The softmax is accumulated with a running maximum and a running sum, so each new tile can be rescaled onto the tiles already seen. The corresponding slice of the output is updated in place. The N by N matrix is never stored. The result matches exact attention.</p>
+          <p><a href="https://arxiv.org/abs/2307.08691" target="_blank" rel="noopener noreferrer">Dao (2023)</a> reorders the work in FlashAttention-2 so more of the sequence runs in parallel and the softmax inside a tile does less serial work. Next to FSDP, the split is which memory each one buys back. FSDP buys back the parameter state. FlashAttention buys back the activation that grows with the number of tokens. A long video hits the second limit while the weights are still comfortable.</p>
+        </section>
+        <section aria-labelledby="papers">
+          <h2 id="papers">Sources</h2>
+          <ol class="refs">
+            <li>Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, and Yuxiong He. <a href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener noreferrer">ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a>. arXiv:1910.02054, 2020.</li>
+            <li>Yanli Zhao and colleagues. <a href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener noreferrer">PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</a>. arXiv:2304.11277, 2023.</li>
+            <li>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré. <a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener noreferrer">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>. arXiv:2205.14135, 2022.</li>
+            <li>Tri Dao. <a href="https://arxiv.org/abs/2307.08691" target="_blank" rel="noopener noreferrer">FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning</a>. arXiv:2307.08691, 2023.</li>
+          </ol>
+        </section>
+
+      </div>
+      <section class="quiz" data-quiz hidden></section>
+
+      <nav class="series-links" aria-label="Series">Visual Control. <a href="/articles/visual-control/">Overview</a> · <a href="/articles/visual-control/time/">Previous: Tokens that hold still</a> · <a href="/articles/visual-control/production/">Next: A system you can run</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links">
+      <a href="https://linkedin.com/in/jeff-ong" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      · <a href="https://github.com/arcpx-eng" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p>Designed &amp; built by Jeff Ong · © 2026</p>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Analytics consent" hidden>
+    <p>This site uses Google Analytics to count visits. It stays off unless you accept.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" id="cookie-reject">Reject</button>
+      <button type="button" id="cookie-accept">Accept</button>
+    </div>
+  </div>
+
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
+  <script src="/main.js"></script>
+</body>
+
+</html>
+

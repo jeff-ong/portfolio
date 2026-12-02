@@ -86,6 +86,31 @@
       <nav class="series-links" aria-label="Series">Part 5 of 5. <a href="/articles/inside-the-model/">Introduction</a> · <a href="/articles/scaling-with-experts/">Previous: Scaling with Experts</a></nav>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>Past keys and values stay stored. The new token is the only comparison. A low-rank update edits a frozen weight.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-split ref-split--2">
+              <div class="ref-card">
+                <p class="ref-kicker">KV cache</p>
+                <div class="cache">
+                  <div class="cache-row"><b>t1</b><span>K, V stored</span></div>
+                  <div class="cache-row"><b>t2</b><span>K, V stored</span></div>
+                  <div class="cache-row"><b>t3</b><span>K, V stored</span></div>
+                  <div class="cache-row is-new"><b>t4</b><span>only this query is new</span></div>
+                </div>
+                <p class="ref-note">grouped-query attention shares those K, V across queries</p>
+              </div>
+              <div class="ref-card">
+                <p class="ref-kicker">LoRA</p>
+                <div class="ref-flow">
+                  <div class="ref-node"><b>W</b><span>frozen</span></div>
+                  <span class="ref-step"><i class="ref-arrow">+</i><div class="ref-node ref-node--fill"><b>B × A</b><span>a thin correction</span></div></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+
         <aside class="tldr" aria-label="TLDR">
           <h2>TLDR</h2>
           <ul>
@@ -205,6 +230,8 @@
           </ol>
         </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
       <nav class="series-links" aria-label="Series">Part 5 of 5. <a href="/articles/inside-the-model/">Introduction</a> · <a href="/articles/scaling-with-experts/">Previous: Scaling with Experts</a></nav>
     </article>
   </main>
@@ -225,6 +252,8 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 

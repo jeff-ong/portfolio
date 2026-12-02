@@ -156,111 +156,86 @@
     <section id="writing" class="section" data-section="writing">
       <h2 class="section-display">Articles.</h2>
 
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Series</span>
-          <span class="pill">Guide</span>
-        </div>
-        <h3 class="project-title"><a href="articles/inside-the-model/">Inside the Model</a></h3>
-        <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-        <p class="project-desc">A guide to the series. What each part covers, how the five pieces connect, and where to start.</p>
-      </article>
+      <div class="article-grid">
+        <article class="article-card article-card--series">
+          <div class="article-card-head">
+            <div class="project-meta">
+              <span class="pill">Series</span>
+              <span class="pill">5 parts</span>
+            </div>
+            <h3 class="project-title"><a href="articles/inside-the-model/">Inside the Model</a></h3>
+            <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
+            <p class="project-desc">Five parts, from the vector a token becomes to the machine that has to serve it. Start with the guide, or open any part.</p>
+          </div>
+          <ol class="series-parts">
+            <li>
+              <a href="articles/the-core-engine/">
+                <span class="series-part-index">01</span>
+                <span class="series-part-title">The Core Engine</span>
+                <span class="series-part-desc">Attention, SwiGLU, RoPE, and linear layers.</span>
+              </a>
+            </li>
+            <li>
+              <a href="articles/visual-control/">
+                <span class="series-part-index">02</span>
+                <span class="series-part-title">Visual Control</span>
+                <span class="series-part-desc">From a network written by hand to a video system you can run.</span>
+              </a>
+            </li>
+            <li>
+              <a href="articles/how-models-learn/">
+                <span class="series-part-index">03</span>
+                <span class="series-part-title">How Models Learn</span>
+                <span class="series-part-desc">Next-token prediction, denoising, RLHF, and DPO.</span>
+              </a>
+            </li>
+            <li>
+              <a href="articles/scaling-with-experts/">
+                <span class="series-part-index">04</span>
+                <span class="series-part-title">Scaling with Experts</span>
+                <span class="series-part-desc">Mixture of experts and sparse routing.</span>
+              </a>
+            </li>
+            <li>
+              <a href="articles/serving-the-model/">
+                <span class="series-part-index">05</span>
+                <span class="series-part-title">Serving the Model</span>
+                <span class="series-part-desc">KV cache, grouped-query attention, and LoRA.</span>
+              </a>
+            </li>
+          </ol>
+        </article>
 
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Part 1</span>
-          <span class="pill">Models</span>
-        </div>
-        <h3 class="project-title"><a href="articles/the-core-engine/">Inside the Model: The Core Engine</a></h3>
-        <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-        <p class="project-desc">Attention, SwiGLU, RoPE, and linear layers. How a network turns a token into a vector that knows its neighbors.</p>
-      </article>
+        <a class="article-card" href="articles/project-0h/">
+          <div class="project-meta">
+            <span class="pill">Research</span>
+            <span class="pill">AI</span>
+          </div>
+          <h3 class="project-title">Project 0H</h3>
+          <time class="project-date" datetime="2026-11-06">November 6, 2026</time>
+          <p class="project-desc">A journey to a zero-hallucination AI. Layered deterministic rules, self-evaluation, self-improvement, and multi-agent verification have already reached near-zero rates. Is it possible?</p>
+        </a>
 
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Part 2</span>
-          <span class="pill">Vision</span>
-        </div>
-        <h3 class="project-title"><a href="articles/visual-control/">Inside the Model: Visual Control</a></h3>
-        <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-        <p class="project-desc">Stable Diffusion, SAM, latent blending, and inpainting. How to change a scene and keep a chosen object still.</p>
-      </article>
+        <a class="article-card" href="articles/the-experience-engineer/">
+          <div class="project-meta">
+            <span class="pill">Experience</span>
+            <span class="pill">Engineering</span>
+          </div>
+          <h3 class="project-title">The Experience Engineer</h3>
+          <time class="project-date" datetime="2026-10-30">December 2, 2026</time>
+          <p class="project-desc">AI made the screen cheap to build. The role that matters now sits with the client, understands the real problem, and engineers an experience people can trust. That is the Experience Engineer.</p>
+        </a>
 
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Part 3</span>
-          <span class="pill">Training</span>
-        </div>
-        <h3 class="project-title"><a href="articles/how-models-learn/">Inside the Model: How Models Learn</a></h3>
-        <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-        <p class="project-desc">Next-token prediction and denoising learn from raw data. RLHF and DPO learn from which answer a person preferred.</p>
-      </article>
-
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Part 4</span>
-          <span class="pill">Scaling</span>
-        </div>
-        <h3 class="project-title"><a href="articles/scaling-with-experts/">Inside the Model: Scaling with Experts</a></h3>
-        <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-        <p class="project-desc">Mixture of experts, sparse routing, and the gating network. How a model stores more parameters than it runs.</p>
-      </article>
-
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Part 5</span>
-          <span class="pill">Inference</span>
-        </div>
-        <h3 class="project-title"><a href="articles/serving-the-model/">Inside the Model: Serving the Model</a></h3>
-        <time class="project-date" datetime="2026-11-07">November 7, 2026</time>
-        <p class="project-desc">The KV cache and grouped-query attention make decoding fast enough to serve. LoRA and QLoRA fine-tune a model on one GPU.</p>
-      </article>
-
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Research</span>
-          <span class="pill">AI</span>
-        </div>
-        <h3 class="project-title"><a href="articles/project-0h/">Project 0H</a></h3>
-        <time class="project-date" datetime="2026-11-06">November 6, 2026</time>
-        <p class="project-desc">A journey to a zero-hallucination AI. Layered deterministic rules, self-evaluation, self-improvement, and multi-agent verification have already reached near-zero rates. Is it possible?</p>
-      </article>
-
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Experience</span>
-          <span class="pill">Engineering</span>
-        </div>
-        <h3 class="project-title"><a href="articles/the-experience-engineer/">The Experience Engineer</a></h3>
-        <time class="project-date" datetime="2026-10-30">October 30, 2026</time>
-        <p class="project-desc">Nothing is forever. We have to acknowledge that AI has brought some irreversible changes to the world, good and bad ones. Our title as a software engineer has to change, because our job has changed.</p>
-      </article>
-
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">Algorithms</span>
-          <span class="pill">DEV Community</span>
-        </div>
-        <h3 class="project-title"><a href="https://dev.to/jam3/modular-solution-for-typeahead-feature-3mh3" target="_blank" rel="noopener noreferrer">Modular Solution for Typeahead Feature</a></h3>
-        <time class="project-date" datetime="2020-12-10">December 10, 2020</time>
-        <p class="project-desc">A decoupled typeahead engine built on ternary search trees — O(log n) prefix search
-          without HTTP round-trips, packaged as an npm module developers can run on the front-end or behind a cached
-          service.</p>
-      </article>
-    </section>
-
-    <section id="experiments" class="section" data-section="experiments">
-      <h2 class="section-display">Experiments.</h2>
-
-      <article class="project">
-        <div class="project-meta">
-          <span class="pill">MCP</span>
-          <span class="pill">Reasoning</span>
-        </div>
-        <h3 class="project-title"><a href="https://github.com/jeff-ong/thought-graph-mcp" target="_blank" rel="noopener noreferrer">Thought Graph</a></h3>
-        <p class="project-desc">A local MCP server that makes a model decompose a problem into a graph of small
-          reasoning steps, logs the path, and renders it so any step can be inspected and regenerated.</p>
-      </article>
+        <a class="article-card" href="https://dev.to/jam3/modular-solution-for-typeahead-feature-3mh3" target="_blank" rel="noopener noreferrer">
+          <div class="project-meta">
+            <span class="pill">Algorithms</span>
+            <span class="pill">DEV Community</span>
+          </div>
+          <h3 class="project-title">Modular Solution for Typeahead Feature</h3>
+          <time class="project-date" datetime="2020-12-10">December 10, 2020</time>
+          <p class="project-desc">A decoupled typeahead engine built on ternary search trees — O(log n) prefix search without HTTP round-trips, packaged as an npm module developers can run on the front-end or behind a cached service.</p>
+        </a>
+      </div>
     </section>
 
     <section id="education" class="section section--compact" data-section="education">
@@ -302,6 +277,8 @@
     </div>
   </div>
 
+  <script src="quizzes.js"></script>
+  <script src="quiz.js"></script>
   <script src="main.js"></script>
 </body>
 

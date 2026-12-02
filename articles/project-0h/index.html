@@ -89,6 +89,22 @@
       </figure>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>The model proposes. Each layer can still refuse. The answer that ships is what survived.</figcaption>
+          <div aria-hidden="true">
+            <ol class="stack">
+              <li><b>Proposal</b><span>a sample from the model</span></li>
+              <li><b>Rules</b><span>a pattern accepts or refuses</span></li>
+              <li><b>Grounding</b><span>a term has to exist</span></li>
+              <li><b>Retrieval</b><span>a recorded relation</span></li>
+              <li><b>Rank</b><span>a supervised score</span></li>
+              <li><b>Self-check</b><span>the writer reads itself</span></li>
+              <li><b>Second reader</b><span>another agent</span></li>
+              <li class="stop"><b>Said, or stopped</b><span>no new fact without a source</span></li>
+            </ol>
+          </div>
+        </figure>
+
         <aside class="tldr" aria-label="TLDR">
           <h2>TLDR</h2>
           <ul>
@@ -182,6 +198,8 @@
           </ol>
         </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
     </article>
   </main>
 
@@ -201,6 +219,8 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 

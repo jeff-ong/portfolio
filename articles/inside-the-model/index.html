@@ -85,6 +85,19 @@
       <nav class="series-links" aria-label="Series">Introduction. <a href="/articles/the-core-engine/">Next: The Core Engine</a></nav>
 
       <div class="article-body">
+        <figure class="ref">
+          <figcaption>One series. Each part spends a choice the previous part named.</figcaption>
+          <div aria-hidden="true">
+            <div class="ref-flow">
+              <div class="ref-node"><b>1 · Vector</b><span>attention, RoPE, SwiGLU</span></div>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>2 · Edit</b><span>mask, sampler, paste</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>3 · Learn</b><span>repair, then preference</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>4 · Sparse</b><span>a gate, few experts</span></div></span>
+              <span class="ref-step"><i class="ref-arrow">→</i><div class="ref-node"><b>5 · Serve</b><span>cache the past</span></div></span>
+            </div>
+          </div>
+        </figure>
+
         <aside class="tldr" aria-label="TLDR">
           <h2>TLDR</h2>
           <ul>
@@ -126,7 +139,7 @@
               <span class="roadmap-step">2</span>
               <div>
                 <strong><a href="/articles/visual-control/">Visual Control</a></strong>
-                <span>Stable Diffusion, SAM, latent blending, and inpainting. Change a scene and keep a chosen object still.</span>
+                <span>Nine answers, from backpropagation to a video system. The worked edit keeps one object still.</span>
               </div>
             </li>
             <li>
@@ -165,6 +178,8 @@
           <p>Start with <a href="/articles/the-core-engine/">The Core Engine</a>. When a later page surprises you, the surprise is one of the choices that page names: a neighbor weighted in, a feature gated out, an expert left idle, a past token read from cache. This guide is here when you want the map again.</p>
         </section>
       </div>
+      <section class="quiz" data-quiz hidden></section>
+
       <nav class="series-links" aria-label="Series">Introduction. <a href="/articles/the-core-engine/">Next: The Core Engine</a></nav>
     </article>
   </main>
@@ -185,6 +200,8 @@
     </div>
   </div>
 
+  <script src="/quizzes.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/main.js"></script>
 </body>
 
